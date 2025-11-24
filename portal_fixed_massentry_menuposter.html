@@ -1,0 +1,4463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hotel Manager Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+<body class="bg-gray-100">
+
+<div id="authScreen" class="flex flex-col justify-center items-center min-h-screen bg-gray-900 text-white">
+  <div class="bg-gray-800 p-8 rounded-2xl shadow-lg w-96">
+    <h1 class="text-3xl font-bold text-center mb-6 text-yellow-400">🍽️ Restaurant Login</h1>
+
+    <div id="loginForm">
+      <input id="loginHotelId" type="text" placeholder="Restaurant ID" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="loginPassword" type="password" placeholder="Password" class="w-full mb-4 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <button 
+onclick="loginHotel()" class="w-full bg-yellow-400 text-black font-bold py-2 rounded-lg mb-2 hover:bg-yellow-500">Login</button>
+      <div class="text-center text-sm">
+        <button onclick="showForgotPassword()" class="text-blue-400 hover:underline mr-2">Forgot Password?</button>
+        <button onclick="showForgotID()" class="text-blue-400 hover:underline">Forgot Admin ID?</button>
+      </div>
+      <p class="text-center text-sm mt-3">Don't have an account?
+<button onclick="toggleSignup(true)" class="text-green-400 hover:underline">Create one</button></p>
+    </div>
+
+    <div id="signupForm" class="hidden">
+      <input id="signupHotelName" type="text" placeholder="Hotel Name" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="signupEmail" type="email" placeholder="Email ID" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="signupContact" type="number" placeholder="Main Contact Number" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="signupPassword" type="password" placeholder="Password" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="signupConfirmPassword" type="password" placeholder="Confirm 
+Password" class="w-full mb-4 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <button onclick="createAccount()" class="w-full bg-green-400 text-black font-bold py-2 rounded-lg mb-2 hover:bg-green-500">Create Account</button>
+      <p class="text-center text-sm">Already have an account?
+<button onclick="toggleSignup(false)" class="text-blue-400 hover:underline">Login here</button></p>
+    </div>
+
+    <div id="forgotPasswordForm" class="hidden">
+      <input id="fpInput" type="text" placeholder="Enter Admin ID / Email / Contact" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="fpNewPassword" type="password" placeholder="New Password" class="w-full mb-3 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <input id="fpConfirmPassword" type="password" placeholder="Confirm Password" class="w-full mb-4 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <button onclick="resetPassword()" class="w-full bg-yellow-400 text-black font-bold py-2 rounded-lg mb-2 hover:bg-yellow-500">Reset Password</button>
+      <p class="text-center 
+text-sm"><button onclick="returnToLogin()" class="text-blue-400 hover:underline">Back to Login</button></p>
+    </div>
+
+    <div id="forgotIDForm" class="hidden">
+      <input id="fidInput" type="text" placeholder="Enter Email or Contact" class="w-full mb-4 p-2 rounded bg-gray-700 border border-gray-600 text-white" />
+      <button onclick="recoverAdminID()" class="w-full bg-yellow-400 text-black font-bold py-2 rounded-lg mb-2 hover:bg-yellow-500">Recover Admin ID</button>
+      <p class="text-center text-sm"><button onclick="returnToLogin()" class="text-blue-400 hover:underline">Back to Login</button></p>
+    </div>
+  </div>
+</div>
+
+<div id="portalWrapper" class="hidden">
+  <nav class="bg-gray-900 text-white fixed w-full z-10 shadow-md">
+    <div class="container mx-auto flex justify-between items-center px-4 py-3">
+      <a 
+href="#" class="text-2xl font-bold text-yellow-400">HotelManager</a>
+      <div class="flex items-center space-x-6">
+        <span id="welcomeUser" class="font-semibold"></span>
+        <ul class="flex space-x-6">
+          <li><button onclick="showSection('dashboard')" class="hover:text-yellow-400">Dashboard</button></li>
+          <li><button onclick="showSection('menu')" class="hover:text-yellow-400">Menu Management</button></li>
+          <li><button onclick="showSection('bills')" class="hover:text-yellow-400">Bills</button></li>
+          <li><button onclick="showSection('chefCorner')" class="hover:text-yellow-400">Chef's Corner</button></li>
+          <li><button onclick="showSection('onlineOrders')" class="hover:text-yellow-400">Online Orders</button></li>
+          <li><button onclick="showSection('ttbBills')" class="hover:text-yellow-400">TTB Bills</button</button></li>
+          <li><button onclick="showSection('settings')" class="hover:text-yellow-400">Settings</button></li>
+        </ul>
+        <button onclick="logout()" 
+class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="pt-20 p-6">
+  
+  <section id="dashboard" class="section">
+     <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">📊 Dashboard</h1>
+<button onclick="openDashboardInfo()" 
+class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm float-right mr-2">
+ℹ
+</button>
+
+        <div>
+            <label for="dashboardDate" class="font-semibold mr-2">Select Date:</label>
+            <input type="date" id="dashboardDate" class="border p-2 rounded-lg" onchange="updateDashboard()">
+        </div>
+   
+ </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-xl shadow-md text-center">
+        <h2 class="text-xl font-bold">Total Orders</h2>
+        <p id="totalOrders" onclick="openSplitOrders()" style="cursor:pointer;" class="text-2xl text-green-600 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-md text-center">
+        <h2 class="text-xl font-bold">Pending Orders</h2>
+        <p id="pendingOrders" class="text-2xl text-red-600 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-xl 
+shadow-md text-center">
+        <h2 class="text-xl font-bold">Revenue</h2>
+        <p id="revenue" class="text-2xl text-blue-600 mt-2">₹0.00</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="section hidden">
+    <h1 class="text-3xl font-bold mb-6">🍽️ Menu Management</h1>
+<div class="flex gap-3 mb-4">
+  <button onclick="exportMenuData()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">⬆ Export Menu</button>
+  <button onclick="document.getElementById('importMenuJson').click()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg">⬇ Import Menu</button>
+  <input type="file" id="importMenuJson" accept=".json" class="hidden" onchange="importMenuData(event)">
+<button onclick="resetUniqueNumbers()" 
+class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg ml-2">
+🔄 Reset Unique Numbers
+</button>
+
+</div>
+
+    <div class="bg-white p-6 rounded-xl shadow-md w-full md:w-2/3 mb-6">
+      <h2 class="text-xl font-bold mb-4">📂 Select Category</h2>
+      <select id="categorySelect" class="w-full border rounded-lg p-2 mb-3">
+        <option value="">-- Choose Category --</option>
+     
+ </select>
+      <button onclick="showAddCategory()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">➕ Add New Category</button>
+      <button onclick="openComboBuilder()" class="ml-2 bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg">🎁 New Combo</button>
+      <button onclick="toggleMenuImportSection()" class="ml-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">🧩 Mass Entry</button>
+      <button onclick="openMenuPosterTab()" class="ml-2 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">📜 Menu Poster</button>
+      <div id="newCategoryBox" class="hidden mt-4">
+        <input type="text" id="newCategoryName" class="w-full border rounded-lg p-2 mb-2" placeholder="Enter new category" />
+        <input type="text" id="newCategoryCounter" class="w-full border rounded-lg p-2 mb-2" placeholder="Enter counter number manually" />
+        <button onclick="addCategory()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+          Save Category
+        </button>
+      </div>
+    </div>
+    <div id="dishFormBox" class="bg-white p-6 rounded-xl shadow-md w-full md:w-2/3 hidden">
+      <h2 class="text-xl font-bold mb-4">➕ 
+Add New Dish</h2>
+      <form id="dishForm" class="space-y-4">
+        <div><label class="block mb-1 font-semibold">Dish Name</label><input type="text" id="dishName" class="w-full border rounded-lg p-2" required /></div>
+        <div><label class="block mb-1 font-semibold">Description</label><textarea id="dishDesc" class="w-full border rounded-lg p-2" required></textarea></div>
+        <div><label class="block mb-1 font-semibold">Price (₹)</label><input type="number" min="0" step="1" id="dishPrice" class="w-full border rounded-lg p-2" required /></div>
+        <div><label class="block mb-1 font-semibold">Dish Image</label><input type="file" id="dishImage" accept="image/*" class="w-full border rounded-lg p-2"  /></div>
+        <button type="submit" 
+class="bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded-lg">
+          Add Dish
+        </button>
+      </form>
+    </div>
+
+    <!-- Import Menu Section (Excel + ZIP) -->
+    
+    <div id="menuImportSection" class="mt-6 bg-white p-6 rounded-xl shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+        
+<h2 class="text-2xl font-bold">🧩 Mass Entry - Bulk Add Dishes</h2>
+
+
+
+<!-- ===================== NEW ENTRY TABLE ===================== -->
+<h3 class="text-xl font-bold mt-4 mb-2">🆕 New Entries</h3>
+
+        <button onclick="toggleMenuImportSection()" class="text-sm text-red-500 hover:underline">Close</button>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-semibold mb-1">Images ZIP (upload once)</label>
+        <input id="massImageZipInput" type="file" accept=".zip" class="w-full border rounded-lg p-2" onchange="handleMassZipUpload(event)">
+        <p class="text-xs text-gray-500 mt-1">Upload a ZIP containing all dish images. Then for each row, choose the image file name from the dropdown.</p>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-semibold mb-1">Global Category (select once for ma<!-- ===================== EXISTING DISHES TABLE ===================== -->
+<h3 class="text-xl font-bold mt-6 mb-2">📌 Existing Dishes</h3>
+<div class="overflow-x-auto border rounded-lg mb-4 bg-white">
+<table class="w-full text-sm">
+    <thead>
+        <tr class="bg-gray-200">
+            <th class="px-2 py-1 text-left">Category</th>
+            <th class="px-2 py-1 text-left">Dish Name</th>
+            <th class="px-2 py-1 text-left">Price</th>
+        </tr>
+    </thead>
+    <tbody id="existingMassTable"></tbody>
+</table>
+</div>
+ss entry)</label>
+        <select id="massEntryGlobalCategory" class="w-full border rounded-lg p-2 mb-2 text-sm" onchange="applyMassGlobalCategory()">
+          <option value="">-- Use selected category for new rows --</option>
+        </select>
+        <p class="text-xs text-gray-500 mt-1">Selecting a category here will auto-fill the Category column for existing and new rows.</p>
+      </div>
+      <div class="overflow-x-auto border rounded-lg">
+        <table class="min-w-full text-sm" id="massEntryTable">
+          <thead class="bg-gray-100 text-gray-700">
+            <tr>
+              <th class="px-2 py-1 text-left">Category</th>
+              <th class="px-2 py-1 text-left">Dish Name</th>
+              <th class="px-2 py-1 text-left">Description</th>
+              <th class="px-2 py-1 text-left">Price</th>
+              <th class="px-2 py-1 text-left">Image File / Upload</th>
+              <th class="px-2 py-1 text-left">Preview</th>
+              <th class="px-2 py-1 text-left">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="massEntryTableBody">
+          </tbody>
+        </table>
+      </div>
+      <div class="flex justify-between items-center mt-3">
+        <button type="button" onclick="addMassEntryRow()" class="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm">
+          ➕ Add Row
+        </button>
+        <button type="button" onclick="handleMassSave()" class="px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white font-semibold text-sm">
+          💾 Save All Items
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">Only rows with Category, Dish Name, and valid Price will be saved.</p>
+    </div>
+
+    <div class="mt-8">
+      <h2 class="text-xl font-bold mb-4">📋 Existing Dishes</h2>
+      <div id="categoriesContainer" class="space-y-6"></div>
+    </div>
+
+    <div id="comboBuilder" class="hidden mt-6 bg-white p-4 rounded-xl shadow-md">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-xl font-bold">🎁 New Combo Builder</h2>
+        <button onclick="closeComboBuilder()" class="text-sm text-red-500 hover:underline">Close</button>
+      </div>
+      
+<div class="mb-3 border rounded-lg p-3 bg-gray-50">
+  <h3 class="text-sm font-semibold mb-2">Combo Category Settings</h3>
+  <div class="flex flex-col md:flex-row gap-2 items-start md:items-end">
+    <button type="button"
+            onclick="promptNewComboCategory()"
+            class="bg-purple-500 hover:bg-purple-600 text-white text-sm px-3 py-2 rounded-lg mb-2 md:mb-0">
+      ➕ Add Combo Category
+    </button>
+    <div class="flex-1 w-full">
+      <label class="block text-xs font-semibold mb-1">Select Combo Category</label>
+      <select id="comboCategorySelect" class="border rounded-lg p-2 w-full text-sm">
+        <option value="">-- Select Combo Category --</option>
+      </select>
+    </div>
+  </div>
+  <p class="text-xs text-gray-500 mt-1">
+    Choose a combo category. All combos created now will be saved under the selected counter.
+  </p>
+</div>
+
+      <p class="text-sm text-gray-600 mb-3">Select items from below categories to include in this combo.</p>
+      <div id="comboItemsContainer" class="space-y-4 max-h-96 overflow-y-auto"></div>
+      <div class="mt-4 flex justify-between items-center">
+        <div id="comboSummary" class="text-sm text-gray-700">No items selected.</div>
+        <button onclick="startCreateCombo()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold">Create Combo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="bills" class="section hidden">
+    <h1 class="text-3xl font-bold mb-6">💰 Bills & Payments</h1>
+    
+    <button id="showQuickMenuBtn" class="bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded font-bold mb-4">🍽️ Show Quick Menu</button>
+ 
+   
+    <div id="quickMenuCard" class="hidden bg-white shadow-lg rounded-xl p-6 mb-4">
+        <h3 class="text-xl font-semibold mb-4 border-b pb-2">🍽️ Quick Menu</h3>
+        <div id="fullMenuContainer" class="w-full overflow-x-auto">
+            </div>
+    </div>
+
+    <div class="bg-white shadow-lg rounded-xl p-6 mb-8">
+      <h3 class="text-xl font-semibold mb-4">➕ Generate Bill</h3>
+      <form id="billForm" class="space-y-4">
+        <div>
+        
+  <label class="block font-semibold">Customer Name (Optional):</label>
+          <input id="billCustomer" type="text" class="border p-2 w-full rounded" placeholder="Enter customer name" />
+        </div>
+        <div>
+          <div class="flex mb-2">
+            <input type="text" id="itemSearchBarBills" placeholder="🔍 Search by name or unique #" class="border rounded-l-lg p-2 w-full" autocomplete="off">
+            <button id="clearSearchBtn" type="button" class="hidden bg-gray-200 hover:bg-gray-300 px-3 rounded-r-lg">Clear</button>
+ 
+         </div>
+          <div id="itemSearchResultsBills" class="bg-white border rounded-xl shadow hidden" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+        <div>
+          <label class="block font-semibold">Select Category:</label>
+          <select id="billCategory" onchange="populateBillItemsList()" class="border p-2 w-full rounded">
+            <option value="">-- Select Category --</option>
+          </select>
+   
+     </div>
+        
+        <div>
+          <label class="block font-semibold">Select Items:</label>
+          <div id="billItemsContainer" class="border p-2 rounded space-y-1" style="max-height: 200px;
+overflow-y: auto;"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold">Tax % (auto from group, used for unmapped items):</label>
+            <input id="billTax" type="number" value="5" class="border p-2 w-full rounded" />
+          </div>
+          <div>
+            <label class="block font-semibold">Service Type:</label>
+            <select id="serviceType" class="border p-2 w-full rounded">
+              <option value="dinein">Dine-in</option>
+              <option value="camp">Camp Delivery</option>
+              <option value="parcel">Parcel</option>
+              <option value="doorstep">Doorstep Delivery</option>
+            </select>
+          </div>
+        </div>
+        <div id="previewBox" class="mt-4"></div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Generate Bill</button>
+      </form>
+    </div>
+    
+    <div 
+class="bg-white p-4 rounded shadow mb-4 flex flex-wrap items-center gap-2">
+      <label class="font-semibold">Filter:</label>
+      <select id="filterDays" class="border p-1 rounded">
+        <option value="">By Last Days</option>
+        <option value="7">Last 7 Days</option>
+        <option value="30">Last 30 Days</option>
+        <option value="90">Last 90 Days</option>
+      </select>
+      <span>or</span>
+      <input type="date" id="filterSingleDay" class="border rounded p-1" />  
+     
+  <span>or</span>
+      <input type="month" id="filterMonth" class="border rounded p-1" />  
+      <span>or</span>
+      <input type="date" id="filterFrom" class="border rounded p-1"/>
+      <input type="date" id="filterTo" class="border rounded p-1"/>
+      <button id="clearHistFilters" class="ml-3 px-3 bg-gray-200 rounded hover:bg-gray-300">Reset All</button>
+    </div>
+    <div id="billsList" class="mt-6 space-y-8"></div>
+  </section>
+
+  <section id="chefCorner" class="section hidden">
+    <h1 class="text-3xl font-bold mb-6">🧑‍🍳 Chef's Corner</h1>
+    
+    <div id="chefActiveFilters" class="bg-white p-4 rounded-lg shadow-md mb-6 flex 
+items-center space-x-4">
+       <div>
+            <label for="chefCounterSelect" class="font-semibold mr-2">View Counter:</label>
+            <select id="chefCounterSelect" class="border p-2 rounded-lg" onchange="renderChefView()">
+            </select>
+        </div>
+        <div id="chefStatusFilterContainer" class="hidden">
+            <label for="chefStatusSelect" class="font-semibold mr-2">Filter by Status:</label>
+            
+<select id="chefStatusSelect" class="border p-2 rounded-lg" onchange="renderChefView()">
+                <option value="all">All</option>
+                <option value="pending">Pending</option>
+                <option value="working">Working</option>
+                </select>
+        </div>
+    </div>
+    
+    <button onclick="toggleCompletedOrdersView(true)" id="showCompletedBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 
+rounded mb-4">View Completed History</button>
+    <button onclick="toggleCompletedOrdersView(false)" id="showActiveBtn" class="hidden bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded mb-4">Back to Active Orders</button>
+
+    <div id="chefOrdersList" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div id="completedOrdersView" class="hidden mt-6">
+        <h2 class="text-2xl font-bold mb-4">Completed Order History</h2>
+        <div class="bg-white p-4 rounded shadow mb-4 flex flex-wrap items-center gap-2">
+            <label class="font-semibold">Filter:</label>
+            <input type="date" id="filterCompletedSingle" class="border rounded p-1" /> 
+ 
+            <span>or</span>
+            <input type="month" id="filterCompletedMonth" class="border rounded p-1" />  
+            <button id="clearCompletedFilters" class="ml-3 px-3 bg-gray-200 rounded hover:bg-gray-300">Reset</button>
+        </div>
+        <div id="completedOrdersContainer" class="space-y-4"></div>
+    </div>
+</section>
+  
+
+  <!-- ========== SETTINGS SECTION ========== -->
+  <section id="settings" class="section hidden">
+    <h1 class="text-3xl font-bold mb-6">⚙️ Settings</h1>
+
+    <!-- Sub Navigation Tabs -->
+    <div class="mb-4 border-b flex flex-wrap gap-2">
+      <button id="tabBasicSettings"
+        class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent hover:border-yellow-400 hover:text-yellow-500"
+        onclick="showSettingsTab('settingsBasic')">
+        Basic Account Settings
+      </button>
+      <button id="tabTimingSettings"
+        class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent hover:border-yellow-400 hover:text-yellow-500"
+        onclick="showSettingsTab('settingsTiming')">
+        Timing / Slot Settings
+      </button>
+      <button id="tabTaxSettings"
+        class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent hover:border-yellow-400 hover:text-yellow-500"
+        onclick="showSettingsTab('settingsTaxes')">
+        Taxes & Other Charges
+      </button>
+    </div>
+
+    <!-- BASIC ACCOUNT SETTINGS TAB -->
+    <div id="settingsBasic" class="">
+      <div class="bg-white p-6 rounded-xl shadow-md w-full md:w-2/3">
+        <h2 class="text-xl font-bold mb-4">Basic Account Settings</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1">Hotel / Restaurant Name</label>
+            <input id="settingsHotelName" type="text"
+                   class="w-full border rounded-lg p-2" placeholder="Enter hotel name">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Email ID</label>
+            <input id="settingsHotelEmail" type="email"
+                   class="w-full border rounded-lg p-2" placeholder="Enter email">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Main Contact Number</label>
+            <input id="settingsHotelContact" type="tel"
+                   class="w-full border rounded-lg p-2" placeholder="Enter contact number">
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1">New Password (optional)</label>
+              <input id="settingsNewPassword" type="password"
+                     class="w-full border rounded-lg p-2" placeholder="Leave blank to keep same">
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Confirm New Password</label>
+              <input id="settingsConfirmPassword" type="password"
+                     class="w-full border rounded-lg p-2">
+            </div>
+          </div>
+          <button onclick="saveBasicSettings()"
+                  class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMING / SLOT SETTINGS TAB -->
+    <div id="settingsTiming" class="hidden">
+      <div class="bg-white p-6 rounded-xl shadow-md w-full md:w-3/4">
+        <h2 class="text-xl font-bold mb-4">Timing / Slot Settings</h2>
+        <p class="text-sm text-gray-600 mb-4">
+          You can create simple time slots (Breakfast, Lunch, Dinner, Camp timing, etc.).
+          Later we can link this to online orders / kitchen if you want.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold mb-1">Slot Name</label>
+            <input id="slotName" type="text" class="w-full border rounded-lg p-2"
+                   placeholder="e.g., Breakfast / Lunch / Dinner">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Start Time</label>
+            <input id="slotStart" type="time" class="w-full border rounded-lg p-2">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">End Time</label>
+            <input id="slotEnd" type="time" class="w-full border rounded-lg p-2">
+          </div>
+        </div>
+        <button onclick="addTimingSlot()"
+                class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold mb-4">
+          ➕ Add Slot
+        </button>
+
+        <div id="timingSlotsList" class="space-y-2">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAXES & OTHER CHARGES TAB -->
+    <div id="settingsTaxes" class="hidden">
+      <div class="bg-white p-6 rounded-xl shadow-md w-full">
+        <h2 class="text-xl font-bold mb-4">Taxes & Other Charges Groups</h2>
+
+        <!-- New Group Form -->
+        <div class="bg-gray-50 p-4 rounded-lg border mb-4">
+          <div class="flex flex-col md:flex-row gap-3 items-start md:items-end">
+            <div class="flex-1">
+              <label class="block text-sm font-semibold mb-1">New Group Name</label>
+              <input id="newTaxGroupName" type="text"
+                     class="w-full border rounded-lg p-2"
+                     placeholder="e.g., Main Dining, Beverages, Parcel Group">
+            </div>
+            <button onclick="addTaxGroup()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+              ➕ Create Group
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 mt-2">
+            All categories inside the same group will share the same tax and per-item service charges.
+          </p>
+        </div>
+
+        <!-- Existing Groups List -->
+        <div id="taxGroupsContainer" class="space-y-4">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ========== END SETTINGS SECTION ========== -->
+
+  <div id="floatingBillBar" class="fixed bottom-6 right-10 bg-blue-600 text-white shadow-lg px-6 py-3 rounded-xl flex flex-col md:flex-row items-center gap-4 z-40" style="display:none;">
+    <div class="flex-1 
+flex flex-row gap-3 flex-wrap" id="floatingBillPreview"></div>
+    <div>
+      <span class="font-bold text-lg">Selected (<span id="countSelectedItems">0</span>) items.</span>
+      <button onclick="submitBillFromMenu()" class="bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded-xl font-bold shadow ml-2">Generate Bill</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ========== GLOBAL VARIABLES & CONSTANTS ==========
+let currentHotel = null; // For Multi-Login
+let autoSaveInterval = null; // ADDED: For auto-save
+let categories = [];
+let menuItems = {}; 
+let billsHistory = [];
+let previewItems = [];
+let currentComboSelection = [];
+let kitchenOrders = {}; 
+let dailyData = {}; 
+let completedOrdersHistory = {}; 
+let billCount = 1; 
+let dishUniqueCounter = 1; 
+let billTokenNumbers = {}; 
+let historyFilters = {days: "", single: "", month: "", from: "", to: ""}; 
+let settingsData = { basic: {}, timingSlots: [], taxGroups: [] }; 
+let massEntryImageFiles = {}; 
+let massEntryImageNames = [];
+ // Settings storage
+const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + 
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="20" fill="#9ca3af">No Image</text></svg>');
+// ========== AUTHENTICATION & UI TOGGLING ==========
+function toggleSignup(show) { 
+  document.getElementById("loginForm").classList.toggle("hidden", show);
+  document.getElementById("signupForm").classList.toggle("hidden", !show);
+}
+
+function showForgotPassword() { 
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("forgotPasswordForm").classList.remove("hidden");
+}
+
+function showForgotID() { 
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("forgotIDForm").classList.remove("hidden");
+}
+
+function returnToLogin() { 
+  ["signupForm","forgotPasswordForm","forgotIDForm"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.getElementById("loginForm").classList.remove("hidden");
+}
+
+function createAccount() { 
+  const name = document.getElementById("signupHotelName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const contact = document.getElementById("signupContact").value.trim();
+  const pass = document.getElementById("signupPassword").value; 
+  const cpass = document.getElementById("signupConfirmPassword").value; 
+
+  if (!name || !email || !contact || !pass || !cpass) return alert("Please fill all fields."); 
+  if (pass !== cpass) return alert("Passwords do not match."); 
+
+  const id = name.slice(0,4).toUpperCase() + contact.slice(-4); 
+  const hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}"); 
+
+  if (hotels[id]) return alert("Hotel already exists with this ID: " + id); 
+  hotels[id] = { name, email, contact, password: pass }; 
+  localStorage.setItem("hm_hotels", JSON.stringify(hotels));
+
+  const popup = document.createElement("div"); 
+  popup.className = "fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50"; 
+  popup.innerHTML = ` 
+    <div class="bg-white text-black p-6 rounded-lg text-center">
+      <h2 class="text-xl font-bold mb-2">✅ Account Created Successfully!</h2>
+      <p class="mb-3">Your Restaurant ID:</p>
+      <div class="flex items-center justify-center mb-4">
+        <input id="copyRestId" readonly value="${id}" class="border p-2 rounded w-48 text-center font-mono mr-2">
+        <button onclick="navigator.clipboard.writeText('${id}')" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">Copy</button>
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" class="bg-green-500 text-white px-4 py-2 rounded-lg">OK</button>
+    </div>`;
+  document.body.appendChild(popup); 
+
+  toggleSignup(false);
+}
+
+function loginHotel() { 
+  const id = document.getElementById("loginHotelId").value.trim().toUpperCase();
+  const pass = document.getElementById("loginPassword").value;
+  const hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}"); 
+  if (!hotels[id]) return alert("Invalid Restaurant ID."); 
+  if (hotels[id].password !== pass) return alert("Incorrect password."); 
+
+  currentHotel = id;
+  localStorage.setItem("hm_currentHotel", currentHotel); 
+  
+  document.getElementById("authScreen").classList.add("hidden"); 
+  document.getElementById("portalWrapper").classList.remove("hidden");
+  
+  document.getElementById("welcomeUser").textContent = `Welcome, ${hotels[id].name}!`; 
+  
+  loadFromLocal(); 
+  initializeApp(); 
+
+  // ADDED: Start auto-save
+  if (autoSaveInterval) clearInterval(autoSaveInterval); // Clear old one if any
+  autoSaveInterval = setInterval(saveToLocal, 3000); // Auto-save every 3 seconds
+}
+
+function logout() { 
+    // Save data *before* logging out
+    saveToLocal(); 
+    
+    // ADDED: Stop auto-save on logout
+    if (autoSaveInterval) clearInterval(autoSaveInterval);
+
+    currentHotel = null;
+    localStorage.removeItem("hm_currentHotel"); 
+    window.location.reload(); 
+}
+
+function resetPassword() { 
+  const input = document.getElementById("fpInput").value.trim();
+  const newPass = document.getElementById("fpNewPassword").value;
+  const cpass = document.getElementById("fpConfirmPassword").value; 
+  if (!input || !newPass || !cpass) return alert("Please fill all fields."); 
+  if (newPass !== cpass) return alert("Passwords do not match."); 
+  let hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}"); 
+  let foundID = null; 
+  for (let [id, h] of Object.entries(hotels)) { 
+    if (id === input.toUpperCase() || h.email === input || h.contact === input) {
+      foundID = id; 
+      h.password = newPass; 
+      break;
+    }
+  }
+
+  if (!foundID) return alert("No account found with that info."); 
+  localStorage.setItem("hm_hotels", JSON.stringify(hotels)); 
+  alert("Password reset successfully for " + foundID); 
+  returnToLogin();
+}
+
+function recoverAdminID() { 
+  const val = document.getElementById("fidInput").value.trim();
+  const hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}"); 
+  let match = Object.entries(hotels).find(([id, h]) => h.email === val || h.contact === val); 
+  if (!match) return alert("No hotel found with those details."); 
+
+  const popup = document.createElement("div"); 
+  popup.className = "fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50"; 
+  popup.innerHTML = ` 
+    <div class="bg-white text-black p-6 rounded-lg text-center">
+      <h2 class="text-xl font-bold mb-2">Your Admin ID</h2>
+      <div class="flex items-center justify-center mb-4">
+        <input readonly id="copyFoundId" value="${match[0]}" class="border p-2 rounded w-48 text-center font-mono mr-2">
+        <button onclick="navigator.clipboard.writeText('${match[0]}')" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">Copy</button>
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" class="bg-green-500 text-white px-4 py-2 rounded-lg">OK</button>
+    </div>`;
+  document.body.appendChild(popup); 
+  returnToLogin();
+}
+
+// ========== DATA PERSISTENCE (FIXED FOR MULTI-LOGIN) ==========
+function saveToLocal() { 
+    if (!currentHotel) return; 
+    const prefix = `hm_${currentHotel}_`; 
+    try { 
+        localStorage.setItem(prefix + 'categories', JSON.stringify(categories)); 
+        localStorage.setItem(prefix + 'menuItems', JSON.stringify(menuItems)); 
+        localStorage.setItem(prefix + 'billsHistory', JSON.stringify(billsHistory)); 
+        localStorage.setItem(prefix + 'billCount', billCount.toString()); 
+        localStorage.setItem(prefix + 'dishUniqueCounter', dishUniqueCounter.toString()); 
+        localStorage.setItem(prefix + 'billTokenNumbers', JSON.stringify(billTokenNumbers)); 
+        localStorage.setItem(prefix + 'kitchenOrders', JSON.stringify(kitchenOrders)); 
+        localStorage.setItem(prefix + 'dailyData', JSON.stringify(dailyData)); 
+        localStorage.setItem(prefix + 'completedOrdersHistory', JSON.stringify(completedOrdersHistory)); 
+        localStorage.setItem(prefix + 'settingsData', JSON.stringify(settingsData));
+    } catch (e) {
+        console.error("Failed to save data:", e); 
+    }
+}
+
+function loadFromLocal() { 
+    if (!currentHotel) return; 
+    const prefix = `hm_${currentHotel}_`; 
+    try { 
+        {
+        const raw = JSON.parse(localStorage.getItem(prefix + "categories") || "[]");
+        categories = Array.isArray(raw) ? raw.map(c => {
+            if (typeof c.pinned !== "boolean") c.pinned = false;
+            if (typeof c.isComboGroup !== "boolean") c.isComboGroup = false;
+            return c;
+        }) : [];
+        }
+        menuItems = JSON.parse(localStorage.getItem(prefix + "menuItems") || "{}"); 
+        // Normalize dishes: ensure enabled flag exists
+        Object.keys(menuItems).forEach(cat => {
+            (menuItems[cat] || []).forEach(d => {
+                if (typeof d.enabled !== 'boolean') d.enabled = true;
+            });
+        });
+        billsHistory = JSON.parse(localStorage.getItem(prefix + "billsHistory") || "[]"); 
+        billCount = parseInt(localStorage.getItem(prefix + "billCount") || "1", 10); 
+        dishUniqueCounter = parseInt(localStorage.getItem(prefix + "dishUniqueCounter") || "1", 10); 
+        billTokenNumbers = JSON.parse(localStorage.getItem(prefix + "billTokenNumbers") || "{}"); 
+        kitchenOrders = JSON.parse(localStorage.getItem(prefix + 'kitchenOrders') || '{}'); 
+        dailyData = JSON.parse(localStorage.getItem(prefix + 'dailyData') || '{}'); 
+        completedOrdersHistory = JSON.parse(localStorage.getItem(prefix + 'completedOrdersHistory') || '{}'); 
+        settingsData = JSON.parse(localStorage.getItem(prefix + 'settingsData') || '{"basic":{},"timingSlots":[],"taxGroups":[]}');
+    } catch (e) {
+        console.error("Failed to load local data:", e); 
+    }
+}
+
+
+// ========== HELPER FUNCTIONS ==========
+const fmtCurrency = (n) => "₹" + Number(n).toFixed(2); 
+function getTodayKey(dt = null) { 
+  let date = dt ? new Date(dt) : new Date(); 
+  if (typeof dt === 'string' || typeof dt === 'number') { 
+    date = new Date(dt); 
+  }
+  return date.toISOString().slice(0, 10); 
+}
+function getNextBillToken() { 
+  let today = getTodayKey();
+  if (!(today in billTokenNumbers)) billTokenNumbers[today] = 1; 
+  return billTokenNumbers[today]++; 
+}
+function getCategoryObj(name) { 
+  return categories.find(cat => cat.name === name); 
+}
+
+// ========== UI & NAVIGATION ==========
+function showSection(sectionId) { 
+  document.querySelectorAll(".section").forEach(sec => sec.classList.add("hidden"));
+  document.getElementById(sectionId).classList.remove("hidden"); 
+  if (sectionId === 'dashboard') { 
+        document.getElementById('dashboardDate').value = getTodayKey();
+        updateDashboard(); 
+  }
+  if (sectionId === 'chefCorner') { 
+    setupChefCorner();
+    toggleCompletedOrdersView(false); 
+  }
+  if (sectionId === 'settings') {
+    initSettingsSection();
+  }
+}
+
+// ========== MENU MANAGEMENT ==========
+function showAddCategory() { 
+  document.getElementById("newCategoryBox").classList.toggle("hidden"); 
+}
+
+function addCategory() { 
+  const name = document.getElementById("newCategoryName").value.trim();
+  const counter = document.getElementById("newCategoryCounter").value; 
+  if (!name || !counter) { alert("Both category name and counter are required!"); return; 
+  }
+  if (categories.some(cat => cat.name === name)) { alert("Category with this name already exists!"); return; 
+  }
+  
+  categories.push({ name, counter, pinned: false }); 
+  menuItems[name] = []; 
+  renderAllDishLists();
+  renderFullQuickMenu();
+  document.getElementById("newCategoryName").value = "";
+  document.getElementById("newCategoryCounter").value = "";
+  document.getElementById("newCategoryBox").classList.add("hidden"); 
+  updateBillingCategories(); 
+  saveToLocal(); 
+}
+
+function ensureCategoryUI(name) { 
+  const catObj = getCategoryObj(name);
+  const categoriesContainer = document.getElementById("categoriesContainer"); 
+  if (!categoriesContainer || !catObj) return;
+  let catSection = document.getElementById("cat-" + name); 
+  if (!catSection) { 
+    catSection = document.createElement("div"); 
+    catSection.id = "cat-" + name; 
+    categoriesContainer.appendChild(catSection); 
+  }
+  const pinLabel = catObj.pinned ? "📌 Pinned" : "📍 Pin to Top";
+  catSection.innerHTML = `<div class="flex items-center mb-3">
+      <h3 class="text-2xl font-bold mr-2">${catObj.name}</h3>
+      <button class="ml-2 text-yellow-500 hover:text-yellow-700" onclick="togglePinCategory('${name}')">${pinLabel}</button>
+      <button class="ml-2 text-red-600 hover:text-red-800" onclick="removeCategory('${name}')">🗑️ Remove</button>
+      </div>
+      <div class="flex gap-4 overflow-x-auto pb-3" id="dishList-${name}" style="scrollbar-width: thin;"></div>`; 
+}
+
+function removeCategory(name) { 
+  categories = categories.filter(cat => cat.name !== name);
+  delete menuItems[name];
+  const el = document.getElementById("cat-" + name); 
+  if (el) el.remove(); 
+  updateBillingCategories();
+  const csel = document.getElementById("categorySelect"); 
+  [...csel.options].forEach(opt => { if(opt.value === name) opt.remove(); });
+  renderFullQuickMenu();
+  saveToLocal(); 
+}
+
+function togglePinCategory(name) {
+  const idx = categories.findIndex(c => c.name === name);
+  if (idx === -1) return;
+  const cat = categories[idx];
+  cat.pinned = !cat.pinned;
+  categories.splice(idx, 1);
+  if (cat.pinned) {
+    categories.unshift(cat);
+  } else {
+    categories.push(cat);
+  }
+  renderAllDishLists();
+  updateBillingCategories();
+  renderFullQuickMenu();
+  renderTaxGroups && renderTaxGroups();
+  saveToLocal();
+}
+
+document.getElementById("dishForm").addEventListener("submit", function(e) { 
+  e.preventDefault();
+  const currentCategory = document.getElementById("categorySelect").value;
+  if (!currentCategory) return;
+
+  const name = document.getElementById("dishName").value.trim();
+  const desc = document.getElementById("dishDesc").value.trim();
+  const price = parseFloat(document.getElementById("dishPrice").value);
+  const imageFile = document.getElementById("dishImage").files[0];
+  if (!name || !desc || isNaN(price)) { 
+    alert("Please fill all dish fields (image is optional)."); 
+    return; 
+  }
+
+  const id = "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const dishNumber = dishUniqueCounter++; 
+
+  function pushAndRender(imgSrc) {
+    menuItems[currentCategory].push({
+      id, 
+      name, 
+      desc, 
+      price, 
+      img: imgSrc, 
+      category: currentCategory, 
+      uniqueNumber: dishNumber,
+      enabled: true
+    });
+    renderDishList(currentCategory);
+    updateBillingCategories(); 
+    renderFullQuickMenu();
+    saveToLocal(); 
+  }
+
+  if (imageFile) {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      pushAndRender(event.target.result);
+    };
+    reader.readAsDataURL(imageFile);
+  } else {
+    // Use placeholder when no image is provided
+    pushAndRender(PLACEHOLDER_IMG);
+  }
+
+  document.getElementById("dishForm").reset(); 
+});
+
+
+
+function renderDishList(category) {
+  const wrap = document.getElementById("dishList-" + category); 
+  if (!wrap) return; 
+  wrap.innerHTML = "";
+  (menuItems[category] || []).forEach(d => { 
+    const card = document.createElement("div");
+    card.className = "bg-white rounded-xl shadow-md p-4 relative min-w-[260px] border border-gray-200";
+    if (d.enabled === false) {
+      card.classList.add("opacity-60");
+      card.classList.add("border-red-300");
+    }
+    let savingsHtml = "";
+    if (d.isCombo && typeof d.originalTotal === "number") {
+      const savingsValue = typeof d.savings === "number" ? d.savings : Math.max(d.originalTotal - (d.price || 0), 0);
+      if (savingsValue > 0) {
+        savingsHtml = `<p class="text-sm font-semibold text-blue-600 mt-1">Save ${fmtCurrency(savingsValue)}</p>`;
+      }
+    }
+    const disabledBadge = (d.enabled === false)
+      ? '<span class="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">Not Available</span>'
+      : '';
+    card.innerHTML = `
+      <span class="text-gray-400 absolute top-0 right-0 bg-white border border-gray-200 rounded-bl px-2 py-1 m-1 text-xs">#${d.uniqueNumber}</span>
+      ${disabledBadge}
+      <img src="${d.img || PLACEHOLDER_IMG}" class="w-full h-40 object-cover rounded-lg mb-3" />
+      <h3 class="text-xl font-bold">${d.name}</h3>
+      <p class="text-gray-600 text-sm mb-2">${d.desc}</p>
+      <p class="text-lg font-semibold text-green-600">${fmtCurrency(d.price)}</p>
+      ${savingsHtml}
+      <div class="flex items-center justify-between mt-3 gap-2">
+        <div class="flex items-center text-xs">
+          <span class="mr-2">${d.enabled === false ? "Disabled" : "Enabled"}</span>
+          <label class="inline-flex items-center cursor-pointer">
+            <span class="relative">
+              <input type="checkbox" class="sr-only dish-availability-toggle" ${d.enabled === false ? "" : "checked"}>
+              <div class="w-9 h-5 bg-gray-300 rounded-full shadow-inner"></div>
+              <div class="dot absolute left-0 top-0 w-5 h-5 bg-white rounded-full shadow transform ${d.enabled === false ? "" : "translate-x-4"}"></div>
+            </span>
+          </label>
+          <div class="ml-3 text-sm flex items-center gap-1">Count: <select data-cat="${category}" data-id="${d.id}" class="item-count-mode border p-1 rounded text-black"><option value="infinity" ${d.count===undefined?"selected":""}>∞</option><option value="custom" ${d.count!==undefined?"selected":""}>Custom</option></select><input data-cat="${category}" data-id="${d.id}" class="item-count-input w-16 p-1 text-sm border rounded text-black" type="number" min="0" value="${d.count ?? 0}" ${d.count===undefined?"disabled":""}></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="bg-blue-500 text-white px-3 py-1 rounded-lg edit-dish-btn">Edit</button>
+          <button class="bg-red-500 text-white px-3 py-1 rounded-lg delete-dish-btn">Delete</button>
+        </div>
+      </div>
+    `;
+    const editBtn = card.querySelector(".edit-dish-btn");
+    const deleteBtn = card.querySelector(".delete-dish-btn");
+    const toggle = card.querySelector(".dish-availability-toggle");
+    if (editBtn) {
+      editBtn.addEventListener("click", () => { editDish(category, d.id); });
+    }
+    if (deleteBtn) {
+      deleteBtn.addEventListener("click", () => { deleteDish(category, d.id); });
+    }
+    if (toggle) {
+      toggle.addEventListener("change", () => {
+        d.enabled = toggle.checked;
+        saveToLocal();
+        updateBillingCategories();
+        renderFullQuickMenu();
+        renderDishList(category);
+      });
+    }
+    wrap.appendChild(card);
+  });
+}
+
+function deleteDish(category, id) { 
+  menuItems[category] = (menuItems[category] || []).filter(x => x.id !== id);
+  renderDishList(category);
+  updateBillingCategories();
+  renderFullQuickMenu();
+  saveToLocal(); 
+}
+
+function editDish(category, id) {
+  const list = menuItems[category] || [];
+  const dish = list.find(x => x.id === id);
+  if (!dish) return;
+
+  const newName = prompt("Edit Dish Name", dish.name);
+  if (newName === null) return;
+
+  const newDesc = prompt("Edit Description", dish.desc || "");
+  if (newDesc === null) return;
+
+  const newPriceStr = prompt("Edit Price (₹)", dish.price);
+  if (newPriceStr === null) return;
+  const newPrice = parseFloat(newPriceStr);
+  if (isNaN(newPrice)) {
+    alert("Invalid price entered.");
+    return;
+  }
+
+  dish.name = newName.trim();
+  dish.desc = newDesc.trim();
+  dish.price = newPrice;
+
+  if (dish.isCombo && typeof dish.originalTotal === "number") {
+    dish.savings = Math.max(dish.originalTotal - dish.price, 0);
+  }
+
+  renderDishList(category);
+  renderFullQuickMenu();
+  updateBillingCategories();
+  saveToLocal();
+}
+
+
+function generateComboImage(items, callback) {
+  if (!items || !items.length) {
+    callback(PLACEHOLDER_IMG);
+    return;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 400;
+  canvas.height = 240;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f3f4f6";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const maxImages = Math.min(items.length, 4);
+  const images = new Array(maxImages);
+  let loaded = 0;
+  const positions = [
+    { x: 0, y: 0 },
+    { x: 200, y: 0 },
+    { x: 0, y: 120 },
+    { x: 200, y: 120 }
+  ];
+
+  function drawAll() {
+    for (let i = 0; i < maxImages; i++) {
+      const img = images[i];
+      if (!img) continue;
+      const pos = positions[i];
+      ctx.drawImage(img, pos.x, pos.y, 200, 120);
+    }
+    callback(canvas.toDataURL("image/png"));
+  }
+
+  for (let i = 0; i < maxImages; i++) {
+    const src = items[i].img || PLACEHOLDER_IMG;
+    const img = new Image();
+    images[i] = img;
+    img.onload = function () {
+      loaded++;
+      if (loaded === maxImages) drawAll();
+    };
+    img.onerror = function () {
+      loaded++;
+      if (loaded === maxImages) drawAll();
+    };
+    img.src = src;
+  }
+}
+
+
+// ========== COMBO CATEGORY HELPERS ==========
+function getComboGroups() {
+  return categories.filter(c => c.isComboGroup);
+}
+
+function refreshComboCategoryDropdown() {
+  const sel = document.getElementById("comboCategorySelect");
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Combo Category --</option>';
+  getComboGroups().forEach(cat => {
+    const opt = document.createElement("option");
+    opt.value = cat.name;
+    opt.textContent = cat.name;
+    sel.appendChild(opt);
+  });
+}
+
+function promptNewComboCategory() {
+  let name = prompt("Enter combo category name (e.g., Veg Combo)");
+  if (!name) return;
+  name = name.trim();
+  if (!name) return;
+  if (getCategoryObj(name)) {
+    alert("A category with this name already exists.");
+    return;
+  }
+  let counter = prompt("Enter counter number for this combo category (e.g., Counter 7)");
+  if (!counter) return;
+  counter = counter.trim();
+  const comboCat = { name, counter, pinned: false, isComboGroup: true };
+  categories.push(comboCat);
+  menuItems[name] = [];
+  if (typeof renderAllDishLists === "function") renderAllDishLists();
+  if (typeof updateBillingCategories === "function") updateBillingCategories();
+  if (typeof renderFullQuickMenu === "function") renderFullQuickMenu();
+  if (typeof saveToLocal === "function") saveToLocal();
+  refreshComboCategoryDropdown();
+  const sel = document.getElementById("comboCategorySelect");
+  if (sel) sel.value = name;
+}
+
+
+
+// === EXCEL IMPORT JS ADDED ===
+function toggleMenuImportSection(){
+ const sec=document.getElementById("menuImportSection");
+ if(sec) sec.classList.toggle("hidden");
+}
+function getImageMimeFromName(n){
+ n=(n||"").toLowerCase();
+ if(n.endsWith(".jpg")||n.endsWith(".jpeg"))return"image/jpeg";
+ if(n.endsWith(".png"))return"image/png";
+ if(n.endsWith(".webp"))return"image/webp";
+ return"image/*";
+}
+async function handleExcelImport(){
+ const excel=document.getElementById("excelFileInput");
+ if(!excel||excel.files.length==0){alert("Select Excel file");return;}
+ const zipF=document.getElementById("imagesZipInput");
+ const zipFile=zipF&&zipF.files.length?zipF.files[0]:null;
+ const buf=await excel.files[0].arrayBuffer();
+ const wb=XLSX.read(buf,{type:"array"});
+ const ws=wb.Sheets[wb.SheetNames[0]];
+ const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+ if(rows.length<2){alert("No data");return;}
+ const head=rows[0].map(x=>String(x||"").toLowerCase().trim());
+ const icat=head.indexOf("dish category"),
+       iname=head.indexOf("dish name"),
+       iprice=head.indexOf("price"),
+       idesc=head.indexOf("description"),
+       iimg=head.findIndex(h=>["image","image file","image file name"].includes(h));
+ let zipMap={};
+ if(zipFile){
+   const zip=await JSZip.loadAsync(zipFile);
+   zip.forEach((p,f)=>{zipMap[p.toLowerCase().split('/').pop()]=f;});
+ }
+ let imported=0, skipped=0;
+ for(let r=1;r<rows.length;r++){
+   let row=rows[r];
+   if(!row)continue;
+   let cat=row[icat], name=row[iname], price=row[iprice];
+   if(!cat||!name||price===undefined){skipped++;continue;}
+   cat=String(cat).trim(); name=String(name).trim();
+   let desc=idesc!=-1?String(row[idesc]||""):"";
+   let priceNum=parseFloat(price);
+   if(isNaN(priceNum)){skipped++;continue;}
+   let cObj=categories.find(c=>c.name===cat);
+   if(!cObj){
+     let counter=prompt("Counter for "+cat,"C"+(categories.length+1));
+     cObj={name:cat,counter,pinned:false,isComboGroup:false};
+     categories.push(cObj);
+     menuItems[cat]=[];
+   }
+   let imgName=iimg!=-1?String(row[iimg]||"").toLowerCase().trim():"";
+   let img=PLACEHOLDER_IMG;
+   if(imgName && zipMap[imgName]){
+     let base=await zipMap[imgName].async("base64");
+     img="data:"+getImageMimeFromName(imgName)+";base64,"+base;
+   }
+   let id="d_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+r;
+   let dishNum=dishUniqueCounter++;
+   menuItems[cat].push({id,name,desc,price:priceNum,img,category:cat,uniqueNumber:dishNum,enabled:true});
+   imported++;
+ }
+ renderAllDishLists();
+ updateBillingCategories();
+ renderFullQuickMenu();
+ saveToLocal();
+ alert("Imported "+imported+" items. Skipped "+skipped);
+}
+// ========== MASS ENTRY (SPREADSHEET STYLE) ==========
+function ensureMassEntryInitialRows() {
+  const body = document.getElementById("massEntryTableBody");
+  if (!body) return;
+  if (body.children.length === 0) {
+    for (let i = 0; i < 5; i++) {
+      addMassEntryRow();
+    }
+  }
+}
+
+function handleMassZipUpload(evt) {
+  const file = evt.target.files && evt.target.files[0];
+  if (!file) return;
+  if (typeof JSZip === "undefined") {
+    alert("ZIP library not loaded. Please check your internet connection.");
+    return;
+  }
+  JSZip.loadAsync(file).then(zip => {
+    massEntryImageFiles = {};
+    massEntryImageNames = [];
+    zip.forEach((relativePath, zipEntry) => {
+      const name = relativePath.split("/").pop();
+      if (!name) return;
+      const lower = name.toLowerCase();
+      if (!lower.match(/\.(jpg|jpeg|png|webp|gif)$/)) return;
+      massEntryImageFiles[lower] = zipEntry;
+      massEntryImageNames.push(name);
+    });
+    refreshMassImageDropdowns();
+    alert("Loaded " + massEntryImageNames.length + " image(s) from ZIP.");
+  }).catch(err => {
+    console.error("ZIP load error:", err);
+    alert("Failed to read ZIP file. See console for details.");
+  });
+}
+
+function refreshMassImageDropdowns() {
+  const body = document.getElementById("massEntryTableBody");
+  if (!body) return;
+  const selects = body.querySelectorAll(".mass-image-select");
+  selects.forEach(sel => {
+    const current = sel.value;
+    sel.innerHTML = "";
+    const optEmpty = document.createElement("option");
+    optEmpty.value = "";
+    optEmpty.textContent = "No Image / Placeholder";
+    sel.appendChild(optEmpty);
+    massEntryImageNames.forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    if (current) sel.value = current;
+  });
+}
+
+function addMassEntryRow() {
+  const body = document.getElementById("massEntryTableBody");
+  if (!body) return;
+  const tr = document.createElement("tr");
+  tr.className = "mass-row border-b last:border-b-0";
+  tr.innerHTML = `
+    <td class="px-2 py-1"><input type="text" class="mass-cat w-full border rounded px-1 py-0.5 text-xs" placeholder="e.g., Starters"></td>
+    <td class="px-2 py-1"><input type="text" class="mass-name w-full border rounded px-1 py-0.5 text-xs" placeholder="Dish Name"></td>
+    <td class="px-2 py-1"><input type="text" class="mass-desc w-full border rounded px-1 py-0.5 text-xs" placeholder="Description"></td>
+    <td class="px-2 py-1"><input type="number" min="0" step="1" class="mass-price w-full border rounded px-1 py-0.5 text-xs" placeholder="Price"></td>
+    <td class="px-2 py-1">
+      <select class="mass-image-select w-full border rounded px-1 py-0.5 text-xs"><option value="">No Image / Placeholder</option>
+        <option value="">No Image / Placeholder</option>
+      </select>
+    </td>
+    <td class="px-2 py-1">
+      <div class="mass-image-preview text-[10px] text-gray-500 italic">No image</div>
+    </td>
+    <td class="px-2 py-1 text-center">
+      <button type="button" class="text-red-500 text-xs hover:underline" onclick="removeMassRow(this)">✕</button>
+    </td>
+  `;
+  body.appendChild(tr);
+  refreshMassImageDropdowns();
+  const sel = tr.querySelector(".mass-image-select");
+  if (sel) {
+    sel.addEventListener("change", () => {
+      updateMassRowPreview(tr, sel.value);
+    });
+  }
+}
+
+function removeMassRow(btn) {
+  const tr = btn.closest("tr");
+  if (tr && tr.parentElement) {
+    tr.parentElement.removeChild(tr);
+  }
+}
+
+async function updateMassRowPreview(tr, imageName) {
+  const preview = tr.querySelector(".mass-image-preview");
+  if (!preview) return;
+  if (!imageName) {
+    preview.textContent = "No image";
+    preview.innerHTML = "No image";
+    return;
+  }
+  const lower = imageName.toLowerCase();
+  const entry = massEntryImageFiles[lower];
+  if (!entry) {
+    preview.innerHTML = '<span class="text-red-500">Not found in ZIP</span>';
+    return;
+  }
+  try {
+    const base64 = await entry.async("base64");
+    const mime = getImageMimeFromName(imageName);
+    const src = "data:" + mime + ";base64," + base64;
+    preview.innerHTML = '<img src="' + src + '" class="h-10 w-16 object-cover rounded border" />';
+  } catch (e) {
+    console.error("Preview error:", e);
+    preview.innerHTML = '<span class="text-red-500">Error loading</span>';
+  }
+}
+
+async function handleMassSave() {
+  const body = document.getElementById("massEntryTableBody");
+  if (!body) return;
+  const rows = Array.from(body.querySelectorAll(".mass-row"));
+  if (rows.length === 0) {
+    alert("No rows to save.");
+    return;
+  }
+  let imported = 0;
+  let skipped = 0;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    const cat = row.querySelector(".mass-cat")?.value.trim() || "";
+    const name = row.querySelector(".mass-name")?.value.trim() || "";
+    const desc = row.querySelector(".mass-desc")?.value.trim() || "";
+    const priceStr = row.querySelector(".mass-price")?.value;
+    const imgSel = row.querySelector(".mass-image-select");
+    if (!cat || !name || priceStr === "" || priceStr == null) {
+      skipped++;
+      continue;
+    }
+    const priceNum = parseFloat(priceStr);
+    if (isNaN(priceNum)) {
+      skipped++;
+      continue;
+    }
+    let catObj = getCategoryObj(cat);
+    if (!catObj) {
+      let counter = prompt("New category from Mass Entry: '" + cat + "'. Enter counter number:", "C" + (categories.length + 1));
+      if (!counter) counter = "Auto";
+      catObj = { name: cat, counter: counter, pinned: false, isComboGroup: false };
+      categories.push(catObj);
+      if (!menuItems[cat]) menuItems[cat] = [];
+    }
+    let imgSrc = PLACEHOLDER_IMG;
+    if (imgSel && imgSel.value) {
+      const imageName = imgSel.value;
+      const lower = imageName.toLowerCase();
+      const entry = massEntryImageFiles[lower];
+      if (entry) {
+        try {
+          const base64 = await entry.async("base64");
+          const mime = getImageMimeFromName(imageName);
+          imgSrc = "data:" + mime + ";base64," + base64;
+        } catch (e) {
+          console.error("Image build error:", e);
+        }
+      }
+    }
+    const id = "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7) + "_" + r;
+    const dishNum = dishUniqueCounter++;
+    if (!menuItems[cat]) menuItems[cat] = [];
+    menuItems[cat].push({
+      id,
+      name,
+      desc,
+      price: priceNum,
+      img: imgSrc,
+      category: cat,
+      uniqueNumber: dishNum,
+      enabled: true
+    });
+    imported++;
+  }
+  renderAllDishLists();
+  updateBillingCategories();
+  renderFullQuickMenu();
+  saveToLocal();
+  alert("Mass Entry completed. Imported: " + imported + " item(s). Skipped: " + skipped + " row(s).");
+}
+
+function toggleMenuImportSection() {
+  const sec = document.getElementById("menuImportSection");
+  if (!sec) return;
+  const nowHidden = sec.classList.contains("hidden");
+  if (nowHidden) {
+    sec.classList.remove("hidden");
+    ensureMassEntryInitialRows();
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    sec.classList.add("hidden");
+  }
+}
+
+
+function openComboBuilder() {
+  if (!categories.length) {
+    alert("No categories available yet. Please add dishes first.");
+    return;
+  }
+  const builder = document.getElementById("comboBuilder");
+  if (!builder) return;
+  builder.classList.remove("hidden");
+  currentComboSelection = [];
+  renderComboItems();
+  refreshComboCategoryDropdown();
+  const sel = document.getElementById("comboCategorySelect");
+  if (sel) sel.value = "";
+  updateComboSummary();
+}
+
+function closeComboBuilder() {
+  const builder = document.getElementById("comboBuilder");
+  if (!builder) return;
+  builder.classList.add("hidden");
+  currentComboSelection = [];
+  updateComboSummary();
+}
+
+function renderComboItems() {
+  const wrap = document.getElementById("comboItemsContainer");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  categories.forEach(cat => {
+    const items = menuItems[cat.name] || [];
+    if (!items.length) return;
+    const row = document.createElement("div");
+    row.className = "border border-gray-200 rounded-lg p-2";
+    row.innerHTML = `<h3 class="text-lg font-semibold mb-1">${cat.name} <span class="text-sm text-gray-500">[${cat.counter}]</span></h3>`;
+    const grid = document.createElement("div");
+    grid.className = "flex gap-3 overflow-x-auto pb-2";
+    grid.style.scrollbarWidth = "thin";
+    items.forEach(item => {
+      if (item.isCombo) return; // don't nest combos inside combos
+      const card = document.createElement("div");
+      card.className = "border rounded-lg p-2 text-xs cursor-pointer bg-white hover:bg-gray-50 flex flex-col min-w-[220px]";
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold truncate" title="${item.name}">#${item.uniqueNumber} ${item.name}</span>
+          <input type="checkbox" class="combo-item-checkbox" data-id="${item.id}">
+        </div>
+        <div class="text-gray-600 mb-1">${item.desc || ""}</div>
+        <div class="text-green-600 font-semibold">${fmtCurrency(item.price)}</div>
+      `;
+      const checkbox = card.querySelector("input");
+      const handleClick = (fromInput) => {
+        if (!fromInput) {
+          checkbox.checked = !checkbox.checked;
+        }
+        handleComboCheckboxChange(item, checkbox.checked);
+      };
+      checkbox.addEventListener("click", function (e) {
+        e.stopPropagation();
+        handleClick(true);
+      });
+      card.addEventListener("click", function () {
+        handleClick(false);
+      });
+      grid.appendChild(card);
+    });
+    if (grid.children.length) {
+      row.appendChild(grid);
+      wrap.appendChild(row);
+    }
+  });
+}
+
+function handleComboCheckboxChange(item, checked) {
+  const idx = currentComboSelection.findIndex(x => x.id === item.id);
+  if (checked && idx === -1) {
+    currentComboSelection.push(item);
+  } else if (!checked && idx !== -1) {
+    currentComboSelection.splice(idx, 1);
+  }
+  updateComboSummary();
+}
+
+function updateComboSummary() {
+  const summary = document.getElementById("comboSummary");
+  if (!summary) return;
+  if (!currentComboSelection.length) {
+    summary.textContent = "No items selected.";
+    return;
+  }
+  const totalOriginal = currentComboSelection.reduce((sum, i) => {
+    const p = parseFloat(i.price) || 0;
+    return sum + p;
+  }, 0);
+  summary.textContent = `${currentComboSelection.length} items selected • Original total: ${fmtCurrency(totalOriginal)}`;
+}
+
+function startCreateCombo() {
+  if (!currentComboSelection.length) {
+    alert("Please select at least one item for the combo.");
+    return;
+  }
+
+  const sel = document.getElementById("comboCategorySelect");
+  const selectedName = sel ? sel.value : "";
+  if (!selectedName) {
+    alert("Please select a combo category first.");
+    return;
+  }
+
+  const comboCat = getCategoryObj(selectedName);
+  if (!comboCat) {
+    alert("Selected combo category not found.");
+    return;
+  }
+
+  const originalTotal = currentComboSelection.reduce((sum, i) => {
+    const p = parseFloat(i.price) || 0;
+    return sum + p;
+  }, 0);
+  const suggestedName = currentComboSelection.map(i => i.name).slice(0, 2).join(" + ");
+  const name = prompt("Enter combo name:", suggestedName || "New Combo");
+  if (!name) return;
+  const desc = prompt("Enter combo description:", `${currentComboSelection.length} items combo`);
+  if (desc === null) return;
+  const priceStr = prompt(`Enter combo price (original total is ${fmtCurrency(originalTotal)}):`, Math.round(originalTotal));
+  if (priceStr === null) return;
+  const price = parseFloat(priceStr);
+  if (isNaN(price) || price < 0) {
+    alert("Invalid combo price.");
+    return;
+  }
+  const savings = Math.max(originalTotal - price, 0);
+
+  if (!menuItems[selectedName]) {
+    menuItems[selectedName] = [];
+  }
+
+  const id = "combo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const comboUnique = dishUniqueCounter++;
+
+  const selectedForImage = currentComboSelection.map(i => ({ img: i.img, name: i.name }));
+
+  generateComboImage(selectedForImage, function (mergedImg) {
+    const comboDish = {
+      id,
+      name: name.trim(),
+      desc: (desc || "").trim(),
+      price,
+      img: mergedImg,
+      category: selectedName,
+      uniqueNumber: comboUnique,
+      isCombo: true,
+      comboItemIds: currentComboSelection.map(i => i.id),
+      originalTotal,
+      savings
+    };
+    menuItems[selectedName].push(comboDish);
+    if (typeof renderAllDishLists === "function") renderAllDishLists();
+    if (typeof updateBillingCategories === "function") updateBillingCategories();
+    if (typeof renderFullQuickMenu === "function") renderFullQuickMenu();
+    if (typeof saveToLocal === "function") saveToLocal();
+    if (savings > 0) {
+      alert(`Combo created successfully! Amount saved from original total: ${fmtCurrency(savings)}`);
+    } else {
+      alert("Combo created successfully! No savings compared to original total.");
+    }
+    currentComboSelection = [];
+    updateComboSummary();
+    closeComboBuilder();
+  });
+}
+
+// ========== BILLING LOGIC & QUICK MENU ==========
+// ========== BILLING LOGIC & QUICK MENU ==========
+
+function renderFullQuickMenu() { 
+    const container = document.getElementById('fullMenuContainer');
+    container.innerHTML = ''; 
+    categories.forEach(cat => { 
+        if (!menuItems[cat.name] || menuItems[cat.name].length === 0) return;
+
+        const catDiv = document.createElement('div');
+        catDiv.className = 'mb-4';
+        catDiv.innerHTML = `<h4 class="text-lg font-semibold mb-2">${cat.name} <span class="text-sm text-gray-500">[${cat.counter}]</span></h4>`;
+        
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2';
+        
+      
+        menuItems[cat.name].forEach(item => { 
+            if (item.enabled === false) return;
+            const itemCard = document.createElement('div');
+            itemCard.className = 'border rounded-lg p-2 cursor-pointer hover:bg-gray-100 flex flex-col justify-between';
+            itemCard.innerHTML = `
+                <div class="text-sm font-bold">#${item.uniqueNumber} ${item.name}</div>
+                <div class="text-xs text-green-600">${fmtCurrency(item.price)}</div>
+            `;
+            itemCard.onclick = () => { 
+                previewItems.push({ ...item, counter: cat.counter });
+                updateFloatingBillBar();
+            };
+            grid.appendChild(itemCard);
+        });
+        catDiv.appendChild(grid);
+        container.appendChild(catDiv);
+    });
+}
+
+function updateFloatingBillBar() { 
+    const bar = document.getElementById('floatingBillBar');
+    const preview = document.getElementById('floatingBillPreview');
+    const count = document.getElementById('countSelectedItems');
+    
+    if (previewItems.length === 0) { 
+        bar.style.display = 'none';
+        return;
+    }
+    
+    bar.style.display = 'flex'; 
+    count.textContent = previewItems.length; 
+    
+    const itemSummary = previewItems.reduce((acc, item) => { 
+        acc[item.id] = (acc[item.id] || 0) + 1;
+        return acc;
+    }, {});
+    
+    preview.innerHTML = ''; 
+    for (const [id, qty] of Object.entries(itemSummary)) {
+        const item = previewItems.find(i => i.id === id); 
+        preview.innerHTML += `<span class="bg-white text-blue-800 text-xs font-semibold px-2 py-1 rounded-full">${item.name} (x${qty})</span>`; 
+    }
+}
+
+function submitBillFromMenu() {
+  // Auto-decrement item counts when bill submitted
+  try{
+    if(Array.isArray(previewItems) && previewItems.length){ previewItems.forEach(pi=>{ try{ if(pi.category && pi.id){ consumeItem(pi.category, pi.id, Number(pi.qty||1)); } }catch(e){} }); }
+  }catch(e){console.error(e);} 
+    if (previewItems.length === 0) return;
+    
+    const tax = parseFloat(document.getElementById("billTax").value || "0"); 
+    const customer = "";
+    const serviceSel = document.getElementById("serviceType");
+    const serviceType = serviceSel ? serviceSel.value : 'dinein';
+    
+    generateBill([...previewItems], customer, tax, serviceType); 
+    
+    previewItems = [];
+    renderPreviewCard(); 
+    updateFloatingBillBar();
+    document.getElementById('quickMenuCard').classList.add('hidden'); 
+}
+
+function updateBillingCategories() { 
+    const categoryDropdown = document.getElementById("billCategory");
+    categoryDropdown.innerHTML = '<option value="">-- Select Category --</option>'; 
+    
+    categories.forEach(cat => { 
+        if (menuItems[cat.name] && menuItems[cat.name].length > 0) {
+            const opt = document.createElement("option");
+            opt.value = cat.name;
+            opt.textContent = `${cat.name} (${cat.counter})`;
+            categoryDropdown.appendChild(opt);
+        }
+    });
+}
+
+function populateBillItemsList() { 
+    const cat = document.getElementById("billCategory").value;
+    const container = document.getElementById("billItemsContainer");
+    container.innerHTML = ''; 
+    
+    if (menuItems[cat]) { 
+        menuItems[cat].forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'flex justify-between items-center p-1 border rounded cursor-pointer hover:bg-gray-100';
+            div.innerHTML = `<span>#${item.uniqueNumber} ${item.name} - ${fmtCurrency(item.price)}</span> <button type="button" class="bg-green-500 text-white px-2 py-1 rounded add-item-btn">+</button>`;
+            
+            const addItem = () => { 
+                previewItems.push({ ...item, counter: getCategoryObj(cat)?.counter || "" }); 
+                renderPreviewCard();
+                updateFloatingBillBar();
+            };
+            
+            div.querySelector('button').addEventListener('click', addItem); 
+            div.addEventListener('click', function(event) {
+                if (event.target.classList.contains('add-item-btn')) return;
+                addItem();
+            });
+            container.appendChild(div);
+        });
+    }
+}
+
+function renderPreviewCard() { 
+    const previewBox = document.getElementById("previewBox");
+    if (!previewBox) return;
+    updateFloatingBillBar(); 
+    
+    if (previewItems.length === 0) { 
+        previewBox.innerHTML = `<p class="text-gray-500">No items added yet.</p>`;
+        return;
+    }
+    
+    const taxInput = document.getElementById("billTax");
+    const manualTax = taxInput ? parseFloat(taxInput.value || "0") : 0;
+    const serviceSel = document.getElementById("serviceType");
+    const serviceType = serviceSel ? serviceSel.value : 'dinein';
+    
+    const breakdown = computeBillTotals(previewItems, serviceType, manualTax);
+    const subtotal = breakdown.subtotal;
+    const taxAmount = breakdown.taxAmount;
+    const serviceCharge = breakdown.serviceCharge;
+    const total = breakdown.total;
+    const effectiveTaxPercent = breakdown.effectiveTaxPercent;
+    
+    let today = getTodayKey(); 
+    let tokenPreview = billTokenNumbers[today] ? billTokenNumbers[today] : (billsHistory.filter(b => b.date && getTodayKey(b.date) === today).length + 1); 
+    
+    let table = ` 
+        <div class=\"bg-gray-50 shadow rounded-lg p-4 mb-4\">
+            <h4 class=\"font-bold text-xl mb-1\">Bill Preview (Today's Token: #${tokenPreview})</h4>
+            <div class=\"mb-2 overflow-x-auto\">
+                <table class=\"min-w-full border bg-white\">
+                    <thead>
+                        <tr>
+                            <th class=\"border p-1 text-left\">Item</th><th class=\"border p-1 text-left\">Counter</th><th class=\"border p-1 text-right\">Price</th><th class=\"border p-1 text-right\">Unique #</th><th class=\"border p-1\"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${previewItems.map((i, idx) => `
+                            <tr>
+                                <td class=\"border px-2\">${i.name}</td><td class=\"border px-2\">${i.counter}</td><td class=\"border px-2 text-right\">${fmtCurrency(i.price)}</td><td class=\"border px-2 text-right\">#${i.uniqueNumber}</td>
+                                <td class=\"border px-2 text-center\"><button type=\"button\" class=\"remove-preview-item text-red-600 font-bold\" data-index=\"${idx}\" title=\"Remove item\">&minus;</button></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Service Type:</strong> ${formatServiceType(serviceType)}</p>
+            <p><strong>Subtotal:</strong> ${fmtCurrency(subtotal)}</p>
+            <p><strong>Tax:</strong> ${effectiveTaxPercent.toFixed(2)}% (${fmtCurrency(taxAmount)})</p>
+            <p><strong>Service Charges:</strong> ${fmtCurrency(serviceCharge)}</p>
+            <p><strong>Total:</strong> ${fmtCurrency(total)}</p>
+        </div>
+    `;
+    previewBox.innerHTML = table; 
+    
+    const tbody = previewBox.querySelector('tbody');
+    if (tbody) {
+      tbody.addEventListener('click', function(e) { 
+        if (e.target && e.target.classList.contains('remove-preview-item')) {
+            const idx = e.target.getAttribute('data-index');
+            previewItems.splice(idx, 1); 
+            renderPreviewCard();
+        }
+      });
+    }
+}
+
+document.getElementById("billForm").addEventListener("submit", function(e) { 
+    e.preventDefault();
+    if (previewItems.length === 0) {
+        alert("Cannot generate an empty bill. Please add items.");
+        return;
+    }
+    const customer = document.getElementById("billCustomer").value.trim(); 
+    const tax = parseFloat(document.getElementById("billTax").value || "0"); 
+    const serviceSel = document.getElementById("serviceType");
+    const serviceType = serviceSel ? serviceSel.value : 'dinein';
+    
+    generateBill([...previewItems], customer, tax, serviceType); 
+    
+    previewItems = [];
+    renderPreviewCard(); 
+    document.getElementById("billForm").reset(); 
+    document.getElementById("billTax").value = "5"; // Reset tax to default
+    const st = document.getElementById("serviceType");
+    if (st) st.value = "dinein";
+});
+
+function generateBill(items, customer, manualTaxPercent, serviceType) { 
+    const today = getTodayKey();
+    const breakdown = computeBillTotals(items, serviceType || 'dinein', manualTaxPercent);
+    const subtotal = breakdown.subtotal;
+    const taxAmount = breakdown.taxAmount;
+    const serviceCharge = breakdown.serviceCharge;
+    const total = breakdown.total;
+    const effectiveTaxPercent = breakdown.effectiveTaxPercent;
+    const token = getNextBillToken(); 
+    const date = new Date().toISOString();
+    
+    const bill = {
+        id: "b_" + Date.now(),
+        token: token,
+        date: date,
+        customer: customer || "N/A",
+        items: [...items],
+        subtotal,
+        tax: effectiveTaxPercent,
+        taxAmount,
+        serviceCharge,
+        serviceType: serviceType || 'dinein',
+        total,
+    };
+    
+    billsHistory.unshift(bill); 
+    
+    // Send items to kitchen
+    sendToKitchen(bill.items, bill.token, bill.id); 
+    
+    // Update daily data
+    if (!dailyData[today]) { 
+        dailyData[today] = { revenue: 0, orders: 0, pending: 0 };
+    }
+    dailyData[today].revenue += total; 
+    dailyData[today].orders += 1;
+    dailyData[today].pending += 1;
+    
+    updateDashboard(); 
+    updateHistoryUI();
+    
+    saveToLocal(); 
+    
+    // Show print/share popup
+    showPrintPopup(bill); 
+}
+
+function showPrintPopup(bill) { 
+    const popup = document.createElement("div");
+    popup.className = "fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 p-4";
+    
+    let itemRows = bill.items.map(i => `
+        <tr>
+            <td class_="" style="padding: 5px; text-align: left; border-bottom: 1px dotted #ccc;">${i.name}</td>
+            <td class_="" style="padding: 5px; text-align: right; border-bottom: 1px dotted #ccc;">${fmtCurrency(i.price)}</td>
+        </tr>
+    `).join("");
+    
+    const popupContent = ` 
+        <div class="bg-white text-black p-6 rounded-lg w-full max-w-sm">
+            <h2 class="text-xl font-bold mb-2 text-center">Bill Generated (Token: ${bill.token})</h2>
+            
+            <div id="receiptContent" class="text-xs mb-4 p-2 border" style="font-family: 'Courier New', monospace;">
+                <h3 style="text-align: center; font-size: 1.1em; font-weight: bold; margin-bottom: 5px;">${currentHotel}</h3>
+                <p><strong>Bill ID:</strong> ${bill.id}</p>
+                <p><strong>Date:</strong> ${new Date(bill.date).toLocaleString()}</p>
+                <p><strong>Token:</strong> #${bill.token}</p>
+                <p><strong>Customer:</strong> ${bill.customer}</p>
+                <hr style="border-top: 1px dashed #000; margin: 5px 0;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Item</th>
+                            <th style="text-align: right;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemRows}
+                    </tbody>
+                </table>
+                <hr style="border-top: 1px dashed #000; margin: 5px 0;">
+                <p style="text-align: right;"><strong>Service Type:</strong> ${formatServiceType(bill.serviceType || 'dinein')}</p>
+                <p style="text-align: right;"><strong>Subtotal:</strong> ${fmtCurrency(bill.subtotal)}</p>
+                <p style="text-align: right;"><strong>Tax @ ${(bill.tax || 0).toFixed ? bill.tax.toFixed(2) : bill.tax}%:</strong> ${fmtCurrency(bill.taxAmount)}</p>
+                <p style="text-align: right;"><strong>Service Charges${(bill.serviceType === 'camp' || bill.serviceType === 'doorstep') ? ' (incl. parcel charges)' : ''}:</strong> ${fmtCurrency(bill.serviceCharge || 0)}</p>
+                <p style="text-align: right; font-size: 1.1em; font-weight: bold;"><strong>Total:</strong> ${fmtCurrency(bill.total)}</p>
+                <hr style="border-top: 1px dashed #000; margin: 5px 0;">
+                <p style="text-align: center; margin-top: 5px;">Thank you! Visit again!</p>
+            </div>
+            
+            <div class="flex justify-around">
+                <button id="printReceiptBtn" class="bg-blue-500 text-white px-4 py-2 rounded">Print</button>
+                <button onclick="this.parentElement.parentElement.parentElement.remove()" class="bg-gray-500 text-white px-4 py-2 rounded">Close</button>
+            </div>
+        </div>
+    `;
+    
+    popup.innerHTML = popupContent; 
+    document.body.appendChild(popup);
+    
+    popup.querySelector("#printReceiptBtn").addEventListener("click", () => { 
+        printReceipt(bill);
+    });
+}
+
+
+function printReceipt(bill) { 
+    const { jsPDF } = window.jspdf;
+
+    // Group items by counter (for separate slips) - Option A behaviour
+    const itemsByCounter = {};
+    (bill.items || []).forEach(i => {
+        const counterName = i.counter || i.categoryCounter || 'General';
+        if (!itemsByCounter[counterName]) {
+            itemsByCounter[counterName] = [];
+        }
+        itemsByCounter[counterName].push(i);
+    });
+    const counterKeys = Object.keys(itemsByCounter).length ? Object.keys(itemsByCounter) : ['General'];
+
+    const doc = new jsPDF({
+        orientation: "p",
+        unit: "mm",
+        format: [80, 150] // Receipt paper size
+    });
+
+    const hotelName = currentHotel || '';
+    const billIdText = `Bill ID: ${bill.id}`;
+    const dateText = `Date: ${new Date(bill.date).toLocaleString()}`;
+    const tokenText = `Token: #${bill.token}`;
+    const customerText = `Customer: ${bill.customer}`;
+
+    let firstSlip = true;
+    counterKeys.forEach(counterName => {
+        if (!firstSlip) {
+            doc.addPage();
+        }
+        firstSlip = false;
+
+        const itemData = (itemsByCounter[counterName] || bill.items || []).map(i => [i.name, fmtCurrency(i.price)]);
+
+        // Header
+        doc.setFontSize(10);
+        doc.text(hotelName, 40, 8, { align: "center" });
+
+        doc.setFontSize(8);
+        doc.text(billIdText, 5, 16);
+        doc.text(dateText, 5, 20);
+        doc.text(tokenText, 5, 24);
+        doc.text(customerText, 5, 28);
+
+        if (counterName && counterName !== 'General') {
+            doc.text(`Counter: ${counterName}`, 5, 32);
+        }
+
+        // Items table
+        doc.autoTable({
+            startY: 36,
+            head: [['Item', 'Price']],
+            body: itemData,
+            theme: 'plain',
+            styles: { fontSize: 8, cellPadding: 1, overflow: 'linebreak' },
+            columnStyles: { 1: { halign: 'right' } },
+            margin: { left: 5, right: 5 }
+        });
+
+        let finalY = doc.lastAutoTable.finalY + 5;
+
+        doc.setFontSize(9);
+        doc.text(`Subtotal:`, 5, finalY);
+        doc.text(fmtCurrency(bill.subtotal), 75, finalY, { align: "right" });
+        finalY += 5;
+
+        doc.text(`Tax @ ${bill.tax}%:`, 5, finalY);
+        doc.text(fmtCurrency(bill.taxAmount), 75, finalY, { align: "right" });
+        finalY += 5;
+
+        doc.setFontSize(10);
+        doc.text(`Total:`, 5, finalY);
+        doc.text(fmtCurrency(bill.total), 75, finalY, { align: "right" });
+        finalY += 10;
+
+        doc.text("Thank you! Visit again!", 40, finalY, { align: "center" });
+    });
+
+    doc.autoPrint();
+    window.open(doc.output('bloburl'), '_blank');
+}
+
+// ========== BILLS HISTORY & FILTERING ==========
+function getFilteredBills() { 
+    let filtered = [...billsHistory];
+    const now = new Date();
+    
+    if (historyFilters.days) { 
+        const daysAgo = new Date(now.setDate(now.getDate() - parseInt(historyFilters.days)));
+        filtered = filtered.filter(b => new Date(b.date) >= daysAgo); 
+    } else if (historyFilters.single) { 
+        filtered = filtered.filter(b => getTodayKey(b.date) === historyFilters.single); 
+    } else if (historyFilters.month) { 
+        filtered = filtered.filter(b => b.date.startsWith(historyFilters.month)); 
+    } else if (historyFilters.from && historyFilters.to) { 
+        const fromDate = new Date(historyFilters.from);
+        const toDate = new Date(historyFilters.to);
+        toDate.setHours(23, 59, 59, 999); // Include end of day
+        filtered = filtered.filter(b => {
+            const billDate = new Date(b.date);
+            return billDate >= fromDate && billDate <= toDate;
+        });
+    }
+    return filtered; 
+}
+
+function updateHistoryUI() { 
+    const list = document.getElementById("billsList");
+    list.innerHTML = "";
+    
+    const filteredBills = getFilteredBills(); 
+    
+    if (filteredBills.length === 0) {
+        list.innerHTML = `<p class="text-center text-gray-500">No bills found for the selected filter.</p>`;
+        return;
+    }
+    
+    filteredBills.forEach(bill => { 
+        const card = document.createElement("div");
+        card.className = "bg-white p-4 rounded-lg shadow-lg border";
+        card.innerHTML = `
+            <div class="flex justify-between items-center mb-3 pb-2 border-b">
+                <div>
+                    <h3 class="text-xl font-bold">Token #${bill.token}</h3>
+                    <p class="text-sm text-gray-600"><strong>Bill ID:</strong> ${bill.id}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-2xl font-bold text-blue-600">${fmtCurrency(bill.total)}</p>
+                    <p class="text-xs text-gray-500">${new Date(bill.date).toLocaleString()}</p>
+                </div>
+            </div>
+            <p class="text-sm"><strong>Customer:</strong> ${bill.customer}</p>
+            <h4 class="font-semibold mt-2 mb-1">Items:</h4>
+            <ul class="list-disc list-inside text-sm pl-2">
+                ${bill.items.map(i => `<li>${i.name} (#${i.uniqueNumber}) - ${fmtCurrency(i.price)}</li>`).join("")}
+            </ul>
+            <div class="text-right mt-2">
+                <p class="text-sm"><strong>Service Type:</strong> ${formatServiceType(bill.serviceType || 'dinein')}</p>
+                <p class="text-sm"><strong>Subtotal:</strong> ${fmtCurrency(bill.subtotal)}</p>
+                <p class="text-sm"><strong>Tax:</strong> ${fmtCurrency(bill.taxAmount)} (${(bill.tax || 0).toFixed ? bill.tax.toFixed(2) : bill.tax}%)</p>
+                <p class="text-sm"><strong>Service Charges:</strong> ${fmtCurrency(bill.serviceCharge || 0)}</p>
+            </div>
+            <button class="print-bill-btn bg-blue-500 text-white px-3 py-1 rounded mt-3">Re-Print</button>
+        `;
+        card.querySelector(".print-bill-btn").addEventListener("click", () => showPrintPopup(bill)); 
+        list.appendChild(card);
+    });
+}
+
+function resetHistoryFilters() { 
+    historyFilters = {days: "", single: "", month: "", from: "", to: ""};
+    document.getElementById('filterDays').value = "";
+    document.getElementById('filterSingleDay').value = "";
+    document.getElementById('filterMonth').value = "";
+    document.getElementById('filterFrom').value = "";
+    document.getElementById('filterTo').value = "";
+    updateHistoryUI(); 
+}
+
+// ========== CHEF'S CORNER & KITCHEN LOGIC ==========
+function sendToKitchen(items, token, billId) { 
+    const itemsByCounter = {};
+    
+    items.forEach(item => { 
+        const counter = item.counter || 'Unassigned'; // Fallback
+        if (!itemsByCounter[counter]) {
+            itemsByCounter[counter] = [];
+        }
+        itemsByCounter[counter].push({
+            id: item.id,
+            name: item.name,
+            uniqueNumber: item.uniqueNumber
+        });
+    });
+    
+    for (const [counter, counterItems] of Object.entries(itemsByCounter)) { 
+        if (!kitchenOrders[counter]) {
+            kitchenOrders[counter] = [];
+        }
+        kitchenOrders[counter].unshift({
+            orderId: "o_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            billId: billId,
+            token: token,
+            status: "pending", // pending, working, done
+            receivedAt: new Date().toISOString(),
+            items: counterItems
+        });
+    }
+    
+    // Refresh chef view IF it's the active section
+    if (!document.getElementById('chefCorner').classList.contains('hidden')) { 
+        renderChefView();
+    }
+    
+    saveToLocal(); 
+}
+
+
+// ========== ONLINE ORDERS ↔ CHEF CORNER SYNC HELPERS ==========
+function getCurrentHotelIdForOnline() {
+    if (typeof currentHotel === 'string' && currentHotel) return currentHotel;
+    try {
+        const fromLs = localStorage.getItem('hm_currentHotel');
+        if (fromLs) return fromLs;
+    } catch (e) {}
+    return null;
+}
+
+function readOnlineOrdersRaw() {
+    const hotelId = getCurrentHotelIdForOnline();
+    if (!hotelId) return [];
+    try {
+        return JSON.parse(localStorage.getItem('hm_' + hotelId + '_onlineOrders') || '[]');
+    } catch (e) {
+        console.error('Failed to read online orders for chef sync', e);
+        return [];
+    }
+}
+
+function writeOnlineOrdersRaw(arr) {
+    const hotelId = getCurrentHotelIdForOnline();
+    if (!hotelId) return;
+    try {
+        const key = 'hm_' + hotelId + '_onlineOrders';
+        localStorage.setItem(key, JSON.stringify(arr));
+        localStorage.setItem(key + '_ts', Date.now());
+    } catch (e) {
+        console.error('Failed to write online orders for chef sync', e);
+    }
+}
+
+/**
+ * Sync all current online orders into kitchenOrders so that
+ * Chef's Corner can see them as separate tickets.
+ * Existing entries with source === 'online' are cleared before re-adding.
+ */
+function syncOnlineOrdersToKitchen() {
+    try {
+        // remove previous online-sourced entries
+        Object.keys(kitchenOrders).forEach(counter => {
+            kitchenOrders[counter] = (kitchenOrders[counter] || []).filter(o => o.source !== 'online');
+            if (!kitchenOrders[counter].length) {
+                delete kitchenOrders[counter];
+            }
+        });
+
+        const onlineOrders = readOnlineOrdersRaw();
+        if (!onlineOrders || !onlineOrders.length) {
+            return;
+        }
+
+        // map menu item names to counters (best-effort)
+        const nameToCounters = {};
+        if (Array.isArray(categories)) {
+            categories.forEach(cat => {
+                const items = menuItems[cat.name] || [];
+                items.forEach(mi => {
+                    if (!nameToCounters[mi.name]) {
+                        nameToCounters[mi.name] = [];
+                    }
+                    const cName = cat.counter || 'Online';
+                    if (!nameToCounters[mi.name].includes(cName)) {
+                        nameToCounters[mi.name].push(cName);
+                    }
+                });
+            });
+        }
+
+        onlineOrders.forEach(order => {
+            const itemsByCounter = {};
+            (order.items || []).forEach(it => {
+                // try to infer counter from menu
+                let inferredCounter = null;
+                if (nameToCounters[it.name] && nameToCounters[it.name].length) {
+                    inferredCounter = nameToCounters[it.name][0];
+                }
+                const counter = inferredCounter || 'Online';
+                if (!itemsByCounter[counter]) {
+                    itemsByCounter[counter] = [];
+                }
+                itemsByCounter[counter].push({
+                    id: it.id || null,
+                    name: it.name || it.itemName || '',
+                    uniqueNumber: it.uniqueNumber || ''
+                });
+            });
+
+            Object.keys(itemsByCounter).forEach(counter => {
+                const counterItems = itemsByCounter[counter];
+                if (!kitchenOrders[counter]) {
+                    kitchenOrders[counter] = [];
+                }
+                kitchenOrders[counter].unshift({
+                    orderId: (order.id ? 'online_' + order.id : 'online_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                    billId: (order.id ? 'online_' + order.id : 'online_' + Date.now()),
+                    token: order.token || order.shortCode || (order.displayId || 'ONL'),
+                    status: (order.status === 'completed' ? 'done' : (order.status === 'preparing' ? 'working' : 'pending')),
+                    receivedAt: new Date(order.timestamp || Date.now()).toISOString(),
+                    items: counterItems,
+                    source: 'online',
+                    onlineId: order.id || null,
+                    serviceType: order.serviceType || null
+                });
+            });
+        });
+    } catch (e) {
+        console.error('syncOnlineOrdersToKitchen failed', e);
+    }
+}
+
+/**
+ * When chef updates status for an order which came from Online Orders,
+ * reflect the change back into the online orders store so that
+ * Online Orders board stays in sync (view-only but live).
+ */
+function updateOnlineOrderStatusFromChef(onlineId, chefStatus) {
+    if (!onlineId) return;
+    const orders = readOnlineOrdersRaw();
+    if (!orders.length) return;
+
+    let newStatus = 'pending';
+    if (chefStatus === 'working') newStatus = 'preparing';
+    else if (chefStatus === 'done') newStatus = 'completed';
+    else if (chefStatus === 'pending') newStatus = 'pending';
+
+    let changed = false;
+    orders.forEach(o => {
+        if (o.id === onlineId) {
+            o.status = newStatus;
+            changed = true;
+        }
+    });
+
+    if (changed) {
+        writeOnlineOrdersRaw(orders);
+        if (typeof window.renderOnlineOrders === 'function') {
+            window.renderOnlineOrders();
+        }
+    }
+}
+
+
+function setupChefCorner() { 
+    try { syncOnlineOrdersToKitchen(); } catch(e) { console.error(e); }
+
+    const counterSelect = document.getElementById('chefCounterSelect');
+    counterSelect.innerHTML = '<option value="all">All Counters</option>';
+    
+    // Populate counters from categories
+    const counterNames = [...new Set(categories.map(c => c.counter))]; 
+    counterNames.sort().forEach(cName => { 
+        const opt = document.createElement('option');
+        opt.value = cName;
+        opt.textContent = cName;
+        counterSelect.appendChild(opt);
+    });
+    
+    renderChefView(); 
+}
+
+function renderChefView() { 
+    try { syncOnlineOrdersToKitchen(); } catch(e) { console.error(e); }
+
+    const list = document.getElementById('chefOrdersList');
+    list.innerHTML = '';
+    
+    const selectedCounter = document.getElementById('chefCounterSelect').value; 
+    const selectedStatus = document.getElementById('chefStatusSelect').value; 
+    
+    // Show/hide status filter
+    document.getElementById('chefStatusFilterContainer').classList.toggle('hidden', selectedCounter === 'all'); 
+
+    let ordersToShow = [];
+    
+    if (selectedCounter === 'all') { 
+        // Show "All Counters" view - aggregated by token
+        const ordersByToken = {};
+        Object.values(kitchenOrders).flat().forEach(order => {
+            if (order.status === 'done') return; // Don't show completed orders here
+            
+            if (!ordersByToken[order.token]) {
+                ordersByToken[order.token] = {
+                    token: order.token,
+                    billId: order.billId,
+                    receivedAt: order.receivedAt,
+                    items: [],
+                    statuses: new Set()
+                };
+            }
+            ordersByToken[order.token].items.push(...order.items); 
+            ordersByToken[order.token].statuses.add(order.status); 
+        });
+        
+        ordersToShow = Object.values(ordersByToken).sort((a, b) => new Date(a.receivedAt) - new Date(b.receivedAt)); 
+    } else {
+        // Show "Single Counter" view
+        let counterOrders = kitchenOrders[selectedCounter] || []; 
+        
+        // Filter by status if not 'all'
+        if (selectedStatus !== 'all') {
+            counterOrders = counterOrders.filter(order => order.status === selectedStatus); 
+        }
+        
+        // Filter out 'done' orders
+        ordersToShow = counterOrders.filter(order => order.status !== 'done')
+                                    .sort((a, b) => new Date(a.receivedAt) - new Date(b.receivedAt)); 
+    }
+
+    if (ordersToShow.length === 0) {
+        list.innerHTML = `<p class="text-center text-gray-500 col-span-full">No active orders found.</p>`;
+        return;
+    }
+    
+    ordersToShow.forEach(order => { 
+        const card = document.createElement("div");
+        card.className = "bg-white p-4 rounded-lg shadow-lg border border-gray-300";
+        
+        if (selectedCounter === 'all') {
+            // Render "All Counters" card
+            let statusText = 'Pending';
+            if (order.statuses.has('done')) statusText = 'Partially Done';
+            if (order.statuses.has('working')) statusText = 'Working';
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-center pb-2 border-b mb-3">
+                    <h3 class="text-2xl font-bold">Token #${order.token}</h3>
+                    <span class="text-sm font-semibold px-2 py-1 rounded ${
+                        statusText === 'Pending' ? 'bg-red-200 text-red-800' : 'bg-yellow-200 text-yellow-800'
+                    }">${statusText}</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-2">Received: ${new Date(order.receivedAt).toLocaleTimeString()}</p>
+                <ul class="list-disc list-inside text-sm space-y-1">
+                    ${order.items.map(i => `<li>${i.name} (#${i.uniqueNumber})</li>`).join("")}
+                </ul>
+            `;
+        } else {
+            // Render "Single Counter" card
+            const isPending = order.status === 'pending';
+            const isWorking = order.status === 'working';
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-center pb-2 border-b mb-3">
+                    <h3 class="text-2xl font-bold">Token #${order.token}</h3>
+                    <span class="text-sm font-semibold px-2 py-1 rounded ${
+                        isPending ? 'bg-red-200 text-red-800' : 'bg-yellow-200 text-yellow-800'
+                    }">${order.status.toUpperCase()}</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-2">Received: ${new Date(order.receivedAt).toLocaleTimeString()}</p>
+                <ul class="list-disc list-inside text-sm space-y-1 mb-4">
+                    ${order.items.map(i => `<li>${i.name} (#${i.uniqueNumber})</li>`).join("")}
+                </ul>
+                <div class="flex gap-2">
+                    ${isPending ? `<button class="btn-work w-full bg-yellow-400 text-black font-bold py-2 rounded hover:bg-yellow-500">Pass to Preparing</button>` : ''}
+                    ${isWorking ? `<button class="btn-done w-full bg-green-500 text-white font-bold py-2 rounded hover:bg-green-600">Pass to Complete</button>` : ''}
+                </div>
+            `;
+            
+            if (isPending) {
+                card.querySelector('.btn-work').addEventListener('click', () => updateOrderStatus(selectedCounter, order.orderId, 'working')); 
+            }
+            if (isWorking) {
+                card.querySelector('.btn-done').addEventListener('click', () => updateOrderStatus(selectedCounter, order.orderId, 'done')); 
+            }
+        }
+        list.appendChild(card);
+    });
+}
+
+function updateOrderStatus(counter, orderId, newStatus) { 
+    const orderIndex = (kitchenOrders[counter] || []).findIndex(o => o.orderId === orderId); 
+    if (orderIndex === -1) return;
+    
+    const order = kitchenOrders[counter][orderIndex];
+    order.status = newStatus; 
+
+    // If this order was sourced from Online Orders, sync back status
+    if (order.source === 'online' && order.onlineId) {
+        updateOnlineOrderStatusFromChef(order.onlineId, newStatus);
+    }
+
+    if (newStatus === 'done') { 
+        order.completedAt = new Date().toISOString();
+        
+        // Move to completed history
+        const today = getTodayKey();
+        if (!completedOrdersHistory[today]) { 
+            completedOrdersHistory[today] = [];
+        }
+        completedOrdersHistory[today].unshift(order); 
+        
+        // Remove from active list
+        kitchenOrders[counter].splice(orderIndex, 1); 
+        
+        // Check if all orders for this billId are done
+        const allDone = Object.values(kitchenOrders).flat().every(o => o.billId !== order.billId || o.status === 'done'); 
+        
+        if (allDone) { 
+            // Update daily data 'pending' count
+            const billDateKey = getTodayKey(order.receivedAt);
+            if (dailyData[billDateKey] && dailyData[billDateKey].pending > 0) { 
+                dailyData[billDateKey].pending -= 1;
+                updateDashboard(); 
+            }
+        }
+    }
+    
+    renderChefView();
+    saveToLocal(); 
+}
+
+function toggleCompletedOrdersView(showHistory) { 
+    document.getElementById('chefOrdersList').classList.toggle('hidden', showHistory);
+    document.getElementById('chefActiveFilters').classList.toggle('hidden', showHistory);
+    document.getElementById('showCompletedBtn').classList.toggle('hidden', showHistory);
+    
+    document.getElementById('completedOrdersView').classList.toggle('hidden', !showHistory);
+    document.getElementById('showActiveBtn').classList.toggle('hidden', !showHistory);
+    
+    if (showHistory) {
+        renderCompletedOrders(); 
+    }
+}
+
+function renderCompletedOrders() { 
+    const container = document.getElementById('completedOrdersContainer');
+    container.innerHTML = '';
+    
+    const filterSingle = document.getElementById('filterCompletedSingle').value; 
+    const filterMonth = document.getElementById('filterCompletedMonth').value; 
+
+    let allCompleted = [];
+    if (filterSingle) {
+        allCompleted = completedOrdersHistory[filterSingle] || []; 
+    } else if (filterMonth) {
+        Object.keys(completedOrdersHistory).forEach(dateKey => { 
+            if (dateKey.startsWith(filterMonth)) {
+                allCompleted.push(...completedOrdersHistory[dateKey]); 
+            }
+        });
+    } else {
+        // Default: show today's
+        const today = getTodayKey();
+        allCompleted = completedOrdersHistory[today] || []; 
+    }
+    
+    allCompleted.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt)); 
+
+    if (allCompleted.length === 0) {
+        container.innerHTML = `<p class="text-center text-gray-500">No completed orders found for this filter.</p>`;
+        return;
+    }
+    
+    allCompleted.forEach(order => { 
+        const card = document.createElement("div");
+        card.className = "bg-gray-50 p-3 rounded-lg shadow border";
+        card.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-bold">Token #${order.token}</h3>
+                <span class="text-sm text-gray-600">${order.counter}</span>
+            </div>
+            <p class="text-xs text-gray-500">
+                Completed: ${new Date(order.completedAt).toLocaleString()}
+            </p>
+            <ul class="list-disc list-inside text-sm mt-2">
+                ${order.items.map(i => `<li>${i.name} (#${i.uniqueNumber})</li>`).join("")}
+            </ul>
+        `;
+        container.appendChild(card);
+    });
+}
+
+
+// ========== DASHBOARD LOGIC ==========
+function updateDashboard() { 
+    const dateKey = document.getElementById('dashboardDate').value || getTodayKey(); 
+    
+    const data = dailyData[dateKey];
+    
+    if (!data) { 
+        document.getElementById("totalOrders").textContent = '0';
+        document.getElementById("pendingOrders").textContent = '0';
+        document.getElementById("revenue").textContent = fmtCurrency(0);
+        return;
+    }
+    
+    document.getElementById("totalOrders").textContent = data.orders || 0; 
+    document.getElementById("pendingOrders").textContent = data.pending || 0; 
+    document.getElementById("revenue").textContent = fmtCurrency(data.revenue || 0); 
+}
+
+
+// ========== SEARCH LOGIC (BILLS) ==========
+function setupSearch() { 
+    const searchBar = document.getElementById('itemSearchBarBills');
+    const resultsBox = document.getElementById('itemSearchResultsBills');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    
+    let allItems = [];
+    
+    const buildSearchList = () => { 
+        allItems = [];
+        Object.values(menuItems).flat().forEach(item => {
+            const cat = getCategoryObj(item.category); 
+            allItems.push({ ...item, counter: cat?.counter || "" }); 
+        });
+    };
+    
+    searchBar.addEventListener('focus', () => { 
+        if (allItems.length === 0) {
+            buildSearchList(); 
+        }
+    });
+
+    searchBar.addEventListener('keyup', (e) => { 
+        const query = e.target.value.toLowerCase().trim();
+        
+        if (!query) {
+            resultsBox.innerHTML = '';
+            resultsBox.classList.add('hidden');
+            clearBtn.classList.add('hidden');
+            return;
+        }
+        
+        clearBtn.classList.remove('hidden'); 
+        
+        const matches = allItems.filter(item => 
+            item.name.toLowerCase().includes(query) || 
+            item.uniqueNumber.toString().includes(query)
+        );
+        
+        if (matches.length === 0) {
+            resultsBox.innerHTML = `<div class="p-2 text-gray-500">No matches found.</div>`;
+            resultsBox.classList.remove('hidden');
+            return;
+        }
+        
+        resultsBox.innerHTML = matches.map(item => `
+            <div class="p-2 border-b hover:bg-gray-100 cursor-pointer" 
+                 data-item-id="${item.id}" 
+                 data-item-category="${item.category}">
+                <span class="font-semibold">#${item.uniqueNumber} ${item.name}</span>
+                <span class="text-sm text-gray-600">(${item.category})</span>
+                <span class="text-green-600 float-right">${fmtCurrency(item.price)}</span>
+            </div>
+        `).join("");
+        resultsBox.classList.remove('hidden'); 
+    });
+    
+    resultsBox.addEventListener('click', (e) => { 
+        const resultItem = e.target.closest('[data-item-id]');
+        if (!resultItem) return;
+        
+        const itemId = resultItem.dataset.itemId;
+        const itemCategory = resultItem.dataset.itemCategory;
+        
+        const item = menuItems[itemCategory].find(i => i.id === itemId); 
+        if (item) {
+            previewItems.push({ ...item, counter: getCategoryObj(itemCategory)?.counter || "" }); 
+            renderPreviewCard(); 
+            
+            // Clear search
+            searchBar.value = '';
+            resultsBox.innerHTML = '';
+            resultsBox.classList.add('hidden');
+            clearBtn.classList.add('hidden');
+        }
+    });
+    
+    clearBtn.addEventListener('click', () => { 
+        searchBar.value = '';
+        resultsBox.innerHTML = '';
+        resultsBox.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+    });
+}
+
+
+
+// ========== SETTINGS HELPERS & LOGIC ==========
+function ensureSettingsStructure() {
+  if (!settingsData || typeof settingsData !== 'object') {
+    settingsData = { basic: {}, timingSlots: [], taxGroups: [] };
+  }
+  if (!settingsData.basic) settingsData.basic = {};
+  if (!Array.isArray(settingsData.timingSlots)) settingsData.timingSlots = [];
+  if (!Array.isArray(settingsData.taxGroups)) settingsData.taxGroups = [];
+}
+
+// Section/tab routing
+function initSettingsSection() {
+  ensureSettingsStructure();
+  loadBasicSettingsForm();
+  renderTimingSlots();
+  renderTaxGroups();
+  showSettingsTab('settingsBasic');
+}
+
+function showSettingsTab(tabId) {
+  const tabs = ['settingsBasic', 'settingsTiming', 'settingsTaxes'];
+  const btnIds = {
+    settingsBasic: 'tabBasicSettings',
+    settingsTiming: 'tabTimingSettings',
+    settingsTaxes: 'tabTaxSettings'
+  };
+
+  tabs.forEach(id => {
+    const div = document.getElementById(id);
+    if (div) div.classList.add('hidden');
+  });
+
+  const activeDiv = document.getElementById(tabId);
+  if (activeDiv) activeDiv.classList.remove('hidden');
+
+  Object.values(btnIds).forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (btn) btn.classList.remove('border-yellow-400', 'text-yellow-500');
+  });
+  const activeBtn = document.getElementById(btnIds[tabId]);
+  if (activeBtn) activeBtn.classList.add('border-yellow-400', 'text-yellow-500');
+}
+
+// BASIC SETTINGS
+function loadBasicSettingsForm() {
+  const hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}");
+  const hotel = hotels[currentHotel] || {};
+
+  const nameInput = document.getElementById("settingsHotelName");
+  const emailInput = document.getElementById("settingsHotelEmail");
+  const contactInput = document.getElementById("settingsHotelContact");
+  const passInput = document.getElementById("settingsNewPassword");
+  const confirmInput = document.getElementById("settingsConfirmPassword");
+
+  if (!nameInput) return;
+
+  nameInput.value = hotel.name || "";
+  emailInput.value = hotel.email || "";
+  contactInput.value = hotel.contact || "";
+  passInput.value = "";
+  confirmInput.value = "";
+}
+
+function saveBasicSettings() {
+  const name = document.getElementById("settingsHotelName").value.trim();
+  const email = document.getElementById("settingsHotelEmail").value.trim();
+  const contact = document.getElementById("settingsHotelContact").value.trim();
+  const newPass = document.getElementById("settingsNewPassword").value;
+  const confirmPass = document.getElementById("settingsConfirmPassword").value;
+
+  if (!name || !email || !contact) {
+    alert("Please fill hotel name, email, and contact.");
+    return;
+  }
+
+  if (newPass || confirmPass) {
+    if (newPass !== confirmPass) {
+      alert("New password and confirm password do not match.");
+      return;
+    }
+  }
+
+  let hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}");
+  if (!hotels[currentHotel]) {
+    alert("Unable to find current hotel record.");
+    return;
+  }
+
+  hotels[currentHotel].name = name;
+  hotels[currentHotel].email = email;
+  hotels[currentHotel].contact = contact;
+
+  if (newPass) {
+    hotels[currentHotel].password = newPass;
+  }
+
+  localStorage.setItem("hm_hotels", JSON.stringify(hotels));
+
+  const welcome = document.getElementById("welcomeUser");
+  if (welcome) {
+    welcome.textContent = `Welcome, ${name}!`;
+  }
+
+  alert("Account settings saved successfully.");
+}
+
+// TIMING / SLOT SETTINGS
+function addTimingSlot() {
+  ensureSettingsStructure();
+  const name = document.getElementById("slotName").value.trim();
+  const start = document.getElementById("slotStart").value;
+  const end = document.getElementById("slotEnd").value;
+
+  if (!name || !start || !end) {
+    alert("Please fill slot name, start time, and end time.");
+    return;
+  }
+
+  settingsData.timingSlots.push({
+    id: "ts_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    name,
+    start,
+    end
+  });
+
+  document.getElementById("slotName").value = "";
+  document.getElementById("slotStart").value = "";
+  document.getElementById("slotEnd").value = "";
+
+  renderTimingSlots();
+  saveToLocal();
+}
+
+function renderTimingSlots() {
+  ensureSettingsStructure();
+  const container = document.getElementById("timingSlotsList");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!settingsData.timingSlots.length) {
+    container.innerHTML = `<p class="text-sm text-gray-500">No timing slots added yet.</p>`;
+    return;
+  }
+
+  settingsData.timingSlots.forEach(slot => {
+    const div = document.createElement("div");
+    div.className = "flex justify-between items-center bg-gray-50 border rounded-lg px-3 py-2 text-sm";
+    div.innerHTML = `
+      <div>
+        <div class="font-semibold">${slot.name}</div>
+        <div class="text-gray-600">${slot.start} - ${slot.end}</div>
+      </div>
+      <button class="text-red-600 text-xs hover:underline">Delete</button>
+    `;
+    div.querySelector("button").addEventListener("click", () => {
+      deleteTimingSlot(slot.id);
+    });
+    container.appendChild(div);
+  });
+}
+
+function deleteTimingSlot(id) {
+  ensureSettingsStructure();
+  settingsData.timingSlots = settingsData.timingSlots.filter(s => s.id !== id);
+  renderTimingSlots();
+  saveToLocal();
+}
+
+// TAX & OTHER CHARGES GROUPS
+function addTaxGroup() {
+  ensureSettingsStructure();
+  const nameInput = document.getElementById("newTaxGroupName");
+  if (!nameInput) return;
+
+  const name = nameInput.value.trim();
+  if (!name) {
+    alert("Please enter a group name.");
+    return;
+  }
+
+  if (settingsData.taxGroups.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+    alert("A group with this name already exists.");
+    return;
+  }
+
+  settingsData.taxGroups.push({
+    id: "tg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    name,
+    normalTax: 0,
+    campCharge: 0,
+    parcelCharge: 0,
+    doorstepCharge: 0,
+    categories: []
+  });
+
+  nameInput.value = "";
+  renderTaxGroups();
+  saveToLocal();
+}
+
+function renderTaxGroups() {
+  ensureSettingsStructure();
+  const container = document.getElementById("taxGroupsContainer");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!settingsData.taxGroups.length) {
+    container.innerHTML = `<p class="text-sm text-gray-500">No groups created yet. Create a group to start assigning categories and charges.</p>`;
+    return;
+  }
+
+  settingsData.taxGroups.forEach(group => {
+    const card = document.createElement("div");
+    card.className = "bg-white p-4 rounded-xl shadow border";
+
+    let categoriesHTML = "";
+    if (!categories || categories.length === 0) {
+      categoriesHTML = `<p class="text-sm text-gray-500">No menu categories available yet.</p>`;
+    } else {
+      categoriesHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          ${categories.map(cat => {
+            const checked = group.categories && group.categories.includes(cat.name) ? "checked" : "";
+            return `
+              <label class="flex items-center space-x-2 text-sm">
+                <input type="checkbox" class="tax-cat-checkbox"
+                       data-group-id="${group.id}"
+                       data-cat-name="${cat.name}"
+                       ${checked}>
+                <span>${cat.name} (${cat.counter})</span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-bold">${group.name}</h3>
+        <button class="text-red-600 text-xs hover:underline"
+                data-action="delete-group"
+                data-group-id="${group.id}">
+          Delete Group
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1">Normal Tax %</label>
+          <input type="number" min="0" step="0.1"
+                 id="tax-normal-${group.id}"
+                 class="w-full border rounded-lg p-2"
+                 value="${group.normalTax || 0}">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Camp Delivery Charge / Item (₹)</label>
+          <input type="number" min="0" step="1"
+                 id="tax-camp-${group.id}"
+                 class="w-full border rounded-lg p-2"
+                 value="${group.campCharge || 0}">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Parcel Charge / Item (₹)</label>
+          <input type="number" min="0" step="1"
+                 id="tax-parcel-${group.id}"
+                 class="w-full border rounded-lg p-2"
+                 value="${group.parcelCharge || 0}">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Doorstep Delivery Charge / Item (₹)</label>
+          <input type="number" min="0" step="1"
+                 id="tax-doorstep-${group.id}"
+                 class="w-full border rounded-lg p-2"
+                 value="${group.doorstepCharge || 0}">
+        </div>
+      </div>
+
+      <button class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm mb-4"
+              data-action="save-group"
+              data-group-id="${group.id}">
+        Save Charges
+      </button>
+
+      <div>
+        <h4 class="text-sm font-semibold mb-2">Attach Menu Categories (shared charges per group)</h4>
+        ${categoriesHTML}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll("button[data-action='save-group']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const gid = btn.getAttribute("data-group-id");
+      saveTaxGroupCharges(gid);
+    });
+  });
+
+  container.querySelectorAll("button[data-action='delete-group']").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const gid = btn.getAttribute("data-group-id");
+      if (confirm("Delete this group?")) {
+        settingsData.taxGroups = settingsData.taxGroups.filter(g => g.id !== gid);
+        renderTaxGroups();
+        saveToLocal();
+      }
+    });
+  });
+
+  container.querySelectorAll(".tax-cat-checkbox").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const gid = chk.getAttribute("data-group-id");
+      const catName = chk.getAttribute("data-cat-name");
+      toggleCategoryInGroup(gid, catName, chk.checked);
+    });
+  });
+}
+
+function saveTaxGroupCharges(groupId) {
+  ensureSettingsStructure();
+  const group = settingsData.taxGroups.find(g => g.id === groupId);
+  if (!group) return;
+
+  const normalInput = document.getElementById(`tax-normal-${groupId}`);
+  const campInput = document.getElementById(`tax-camp-${groupId}`);
+  const parcelInput = document.getElementById(`tax-parcel-${groupId}`);
+  const doorInput = document.getElementById(`tax-doorstep-${groupId}`);
+
+  group.normalTax = parseFloat(normalInput.value || "0");
+  group.campCharge = parseFloat(campInput.value || "0");
+  group.parcelCharge = parseFloat(parcelInput.value || "0");
+  group.doorstepCharge = parseFloat(doorInput.value || "0");
+
+  saveToLocal();
+  alert(`Charges saved for group "${group.name}".`);
+}
+
+function toggleCategoryInGroup(groupId, catName, isChecked) {
+  ensureSettingsStructure();
+  const group = settingsData.taxGroups.find(g => g.id === groupId);
+  if (!group) return;
+  if (!Array.isArray(group.categories)) group.categories = [];
+
+  if (isChecked) {
+    if (!group.categories.includes(catName)) {
+      group.categories.push(catName);
+    }
+  } else {
+    group.categories = group.categories.filter(c => c !== catName);
+  }
+
+  saveToLocal();
+}
+
+// Helpers for billing usage
+function getGroupForCategory(catName) {
+  ensureSettingsStructure();
+  for (const g of settingsData.taxGroups) {
+    if (Array.isArray(g.categories) && g.categories.includes(catName)) return g;
+  }
+  return null;
+}
+
+function getChargesForItem(item, manualTaxPercent) {
+  const group = item && item.category ? getGroupForCategory(item.category) : null;
+  if (group) {
+    return {
+      taxPercent: parseFloat(group.normalTax || 0),
+      campCharge: parseFloat(group.campCharge || 0),
+      parcelCharge: parseFloat(group.parcelCharge || 0),
+      doorstepCharge: parseFloat(group.doorstepCharge || 0),
+      groupName: group.name
+    };
+  }
+  return {
+    taxPercent: parseFloat(manualTaxPercent || 0),
+    campCharge: 0,
+    parcelCharge: 0,
+    doorstepCharge: 0,
+    groupName: null
+  };
+}
+
+function computeBillTotals(items, serviceType, manualTaxPercent) {
+  let subtotal = 0;
+  let taxAmount = 0;
+  let serviceCharge = 0;
+
+  (items || []).forEach(item => {
+    const price = parseFloat(item.price || 0);
+    if (isNaN(price)) return;
+
+    subtotal += price;
+    const charges = getChargesForItem(item, manualTaxPercent);
+    const taxPercent = charges.taxPercent || 0;
+    taxAmount += price * (taxPercent / 100);
+
+    // Service / delivery charges:
+    // - Camp: Camp charge + Parcel charge (packing)
+    // - Doorstep: Doorstep charge + Parcel charge (packing)
+    // - Parcel only: Parcel charge
+    // - Dine-in: no parcel charge
+    if (serviceType === 'camp') {
+      serviceCharge += (charges.campCharge || 0) + (charges.parcelCharge || 0);
+    } else if (serviceType === 'parcel') {
+      serviceCharge += charges.parcelCharge || 0;
+    } else if (serviceType === 'doorstep') {
+      serviceCharge += (charges.doorstepCharge || 0) + (charges.parcelCharge || 0);
+    }
+  });
+
+  const total = subtotal + taxAmount + serviceCharge;
+  const effectiveTaxPercent = subtotal > 0 ? (taxAmount / subtotal) * 100 : 0;
+
+  return {
+    subtotal,
+    taxAmount,
+    serviceCharge,
+    total,
+    effectiveTaxPercent
+  };
+}
+
+function formatServiceType(st) {
+  if (!st) return "Dine-in";
+  switch (st) {
+    case 'camp': return 'Camp Delivery';
+    case 'parcel': return 'Parcel';
+    case 'doorstep': return 'Doorstep Delivery';
+    default: return 'Dine-in';
+  }
+}
+
+// ========== INITIALIZATION ==========
+function renderAllDishLists() { 
+    const categoriesContainer = document.getElementById("categoriesContainer");
+    if (!categoriesContainer) return;
+    categoriesContainer.innerHTML = "";
+    const categorySelect = document.getElementById("categorySelect");
+    if (categorySelect) {
+        const firstOption = Array.from(categorySelect.options).find(o => o.value === "") || (function(){
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "-- Choose Category --";
+            return opt;
+        })();
+        categorySelect.innerHTML = "";
+        categorySelect.appendChild(firstOption);
+    }
+    categories.forEach(cat => {
+        ensureCategoryUI(cat.name); 
+        if (categorySelect) {
+            const opt = document.createElement("option");
+            opt.value = cat.name;
+            opt.textContent = `${cat.name} (${cat.counter})`;
+            categorySelect.appendChild(opt);
+        }
+        renderDishList(cat.name); 
+    });
+}
+
+function initializeApp() { 
+  ensureSettingsStructure();
+  // 1. Render Menu
+  renderAllDishLists();
+  
+  // 2. Setup Billing
+  updateBillingCategories(); 
+  renderPreviewCard();
+  updateHistoryUI();
+  
+  // 3. Setup Dashboard
+  document.getElementById('dashboardDate').value = getTodayKey(); 
+  updateDashboard();
+  
+  // 4. Setup Chef's Corner
+  setupChefCorner(); 
+  
+  // 5. Setup Quick Menu
+  renderFullQuickMenu(); 
+  
+  // 6. Setup Search
+  setupSearch(); 
+  
+  // 7. Show default section
+  showSection('dashboard'); 
+}
+
+// ========== EVENT LISTENERS ==========
+document.addEventListener("DOMContentLoaded", function() { 
+  
+  // --- Menu ---
+  document.getElementById("categorySelect").addEventListener("change", function() {
+    const cat = this.value;
+    const formBox = document.getElementById("dishFormBox");
+    if (cat) {
+      formBox.classList.remove("hidden"); 
+      formBox.querySelector("h2").textContent = `➕ Add New Dish to ${cat}`;
+    } else {
+      formBox.classList.add("hidden"); 
+    }
+  });
+
+  // --- Bills ---
+  document.getElementById('billTax').addEventListener('input', renderPreviewCard); 
+  const serviceSel = document.getElementById('serviceType');
+  if (serviceSel) {
+    serviceSel.addEventListener('change', renderPreviewCard);
+  }
+  document.getElementById('showQuickMenuBtn').addEventListener('click', () => { 
+      document.getElementById('quickMenuCard').classList.toggle('hidden');
+  });
+
+  // --- Bill History Filters ---
+  document.getElementById('filterDays').addEventListener('change', (e) => { 
+      resetHistoryFilters();
+      historyFilters.days = e.target.value; 
+      updateHistoryUI();
+  });
+  document.getElementById('filterSingleDay').addEventListener('change', (e) => { 
+      resetHistoryFilters();
+      historyFilters.single = e.target.value; 
+      updateHistoryUI();
+  });
+  document.getElementById('filterMonth').addEventListener('change', (e) => { 
+      resetHistoryFilters();
+      historyFilters.month = e.target.value; 
+      updateHistoryUI();
+  });
+  document.getElementById('filterFrom').addEventListener('change', (e) => { 
+      resetHistoryFilters();
+      historyFilters.from = e.target.value; 
+  });
+  document.getElementById('filterTo').addEventListener('change', (e) => { 
+      if (historyFilters.from) { 
+          historyFilters.to = e.target.value;
+          updateHistoryUI();
+      } else {
+          alert("Please select a 'From' date first."); 
+      }
+  });
+  document.getElementById('clearHistFilters').addEventListener('click', resetHistoryFilters); 
+  
+  // --- Chef History Filters ---
+  document.getElementById('filterCompletedSingle').addEventListener('change', (e) => { 
+      document.getElementById('filterCompletedMonth').value = '';
+      renderCompletedOrders(); 
+  });
+  document.getElementById('filterCompletedMonth').addEventListener('change', (e) => { 
+      document.getElementById('filterCompletedSingle').value = '';
+      renderCompletedOrders(); 
+  });
+  document.getElementById('clearCompletedFilters').addEventListener('click', () => { 
+      document.getElementById('filterCompletedSingle').value = '';
+      document.getElementById('filterCompletedMonth').value = '';
+      renderCompletedOrders(); 
+  });
+
+  // ADDED: Auto-Reload (Auto-Login) functionality
+  const savedHotel = localStorage.getItem("hm_currentHotel");
+  if (savedHotel) {
+    const hotels = JSON.parse(localStorage.getItem("hm_hotels") || "{}");
+    if (hotels[savedHotel]) {
+      console.log("Auto-login detected for:", savedHotel);
+      currentHotel = savedHotel;
+      
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("portalWrapper").classList.remove("hidden");
+      
+      document.getElementById("welcomeUser").textContent = `Welcome, ${hotels[currentHotel].name}!`;
+      
+      loadFromLocal();
+      initializeApp();
+      
+      // ADDED: Start auto-save on auto-login
+      if (autoSaveInterval) clearInterval(autoSaveInterval);
+      autoSaveInterval = setInterval(saveToLocal, 3000); // 3 seconds
+    } else {
+      // The saved hotel ID is invalid, so clear it
+      localStorage.removeItem("hm_currentHotel");
+    }
+  }
+  
+  // ADDED: Auto-Reload (Sync) functionality
+  // This reloads the page if data is changed in another tab
+  window.addEventListener('storage', function(e) {
+    // Check if a user is logged in, the event key is valid, and the key belongs to the current user
+    if (currentHotel && e.key && e.key.startsWith(`hm_${currentHotel}_`)) {
+      console.log('Detected storage change from another tab. Reloading page...');
+      window.location.reload();
+    }
+  });
+
+  // RECTIFIED: More robust saving for data persistence
+  // Save when the tab/window is hidden or closed
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      console.log('Page hidden, triggering final save.');
+      saveToLocal();
+    }
+  });
+
+  // 'pagehide' is even more reliable for "on exit"
+  document.addEventListener('pagehide', () => {
+    console.log('Page exit, triggering final save.');
+    saveToLocal();
+  }, false);
+
+});
+</script>
+
+<!-- Augment script moved to augment_platform_orders.js -->
+ <script src="augment_platform_orders.js"></script>
+
+
+
+<!-- REAL-TIME localStorage SYNC BRIDGE - APPENDED BY CHATGPT -->
+<script>
+(function(){
+  const SYNC_PREFIX = 'shared_sync_'; // prefix for keys
+  const SYNC_VARS = ['categories','menuItems','billsHistory','kitchenOrders','dailyData','completedOrdersHistory','billTokenNumbers','billCount','dishUniqueCounter','currentHotel','hm_hotels','billTokenNumbers'];
+  // Keep snapshot to detect local changes
+  let lastSnapshot = {};
+
+  function safeStringify(v){ try { return JSON.stringify(v); } catch(e){ return null; } }
+
+  function buildSnapshot(){
+    const snap = {};
+    SYNC_VARS.forEach(k => {
+      try {
+        snap[k] = (typeof window[k] !== 'undefined') ? window[k] : null;
+      } catch(e){ snap[k] = null; }
+    });
+    return snap;
+  }
+
+  function broadcastIfChanged(){
+    const snap = buildSnapshot();
+    const s = safeStringify(snap);
+    if (s === null) return;
+    if (safeStringify(lastSnapshot) !== s){
+      // send each var individually to minimize payload and trigger storage events
+      SYNC_VARS.forEach(k => {
+        try {
+          const val = (typeof window[k] !== 'undefined') ? window[k] : null;
+          const payload = { data: val, ts: Date.now() };
+          localStorage.setItem(SYNC_PREFIX + k, JSON.stringify(payload));
+        } catch(e){ /* ignore */ }
+      });
+      lastSnapshot = snap;
+    }
+  }
+
+  // Listen for remote changes
+  window.addEventListener('storage', (e) => {
+    try {
+      if (!e.key || !e.newValue) return;
+      if (!e.key.startsWith(SYNC_PREFIX)) return;
+      const varName = e.key.slice(SYNC_PREFIX.length);
+      let payload = null;
+      try { payload = JSON.parse(e.newValue); } catch(err){ return; }
+      // Apply payload to local variable if present
+      try {
+        // Only update if different to avoid loops
+        const incoming = payload.data;
+        const localVal = (typeof window[varName] !== 'undefined') ? window[varName] : null;
+        if (safeStringify(incoming) !== safeStringify(localVal)){
+          // assign to window[varName] when possible
+          try { window[varName] = incoming; } catch(err){ /* can't assign */ }
+          // call render/update functions if they exist
+          if (varName === 'menuItems' || varName === 'categories'){
+            if (typeof renderFullQuickMenu === 'function') try{ renderFullQuickMenu(); }catch(e){}
+            if (typeof updateBillingCategories === 'function') try{ updateBillingCategories(); }catch(e){}
+            // re-render dish lists if possible
+            if (Array.isArray(window.categories)) {
+              window.categories.forEach(c => {
+                try { if (typeof renderDishList === 'function') renderDishList(c.name); } catch(e){}
+              });
+            }
+          }
+          if (varName === 'billsHistory' || varName === 'dailyData' || varName === 'completedOrdersHistory'){
+            if (typeof renderBillsList === 'function') try{ renderBillsList(); }catch(e){}
+            if (typeof renderFullQuickMenu === 'function') try{ renderFullQuickMenu(); }catch(e){}
+          }
+          if (varName === 'kitchenOrders'){
+            if (typeof renderActiveOrders === 'function') try{ renderActiveOrders(Object.values(window.kitchenOrders || {})); }catch(e){}
+            if (typeof renderChefView === 'function') try{ renderChefView(); }catch(e){}
+          }
+          if (varName === 'currentHotel' || varName === 'hm_hotels'){
+            if (typeof loadFromLocal === 'function') try{ loadFromLocal(); }catch(e){}
+            if (typeof initializeApp === 'function') try{ initializeApp(); }catch(e){}
+          }
+          // also attempt generic UI updates
+          try { if (typeof updateDashboard === 'function') updateDashboard(); } catch(e){}
+        }
+      } catch(e){ /* ignore */ }
+    } catch(err){ console.warn('sync error', err); }
+  });
+
+  // Broadcast periodically and on page hide/unload
+  const INTERVAL_MS = 1000;
+  const intervalId = setInterval(broadcastIfChanged, INTERVAL_MS);
+
+  window.addEventListener('beforeunload', () => {
+    broadcastIfChanged();
+    clearInterval(intervalId);
+  });
+
+  // expose a manual broadcast function
+  window.__localSync_broadcastIfChanged = broadcastIfChanged;
+})();
+</script>
+<!-- END SYNC BRIDGE -->
+
+
+
+<!-- BEGIN: Online Orders Renderer & Actions (v5) -->
+<style>
+/* v5 styles: color-coded bordered cards and new-order pulse */
+.online-controls { display:flex; gap:12px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+.online-search { flex:1; min-width:200px; padding:8px 12px; border-radius:8px; border:1px solid var(--glass); }
+.online-filter { padding:8px 12px; border-radius:8px; border:1px solid var(--glass); background:var(--card); }
+.order-card { transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; border:2px solid transparent; }
+.order-card:hover { transform: translateY(-6px); box-shadow: 0 18px 50px rgba(2,6,23,0.12); }
+.status-badge { padding:6px 10px; border-radius:999px; font-weight:700; font-size:0.85rem; }
+.status-pending { background: rgba(254,226,226,0.6); color:#b91c1c; border:1px solid rgba(185,28,28,0.08); }
+.status-preparing { background: rgba(219,234,254,0.6); color:#1e40af; border:1px solid rgba(30,64,175,0.08); }
+.status-completed { background: rgba(220,252,231,0.6); color:#059669; border:1px solid rgba(5,150,105,0.08); }
+.card-pending { border-color: rgba(239,68,68,0.18); background: rgba(255,245,245,0.6); }
+.card-preparing { border-color: rgba(59,130,246,0.18); background: rgba(245,249,255,0.6); }
+.card-completed { border-color: rgba(16,185,129,0.18); background: rgba(245,255,250,0.6); }
+.new-order { animation: pulse 1.8s infinite; box-shadow: 0 8px 30px rgba(59,130,246,0.06); }
+@keyframes pulse { 0%{ transform:translateY(0) } 50%{ transform:translateY(-4px) } 100%{ transform:translateY(0) } }
+.new-divider { padding:10px; background:linear-gradient(90deg, rgba(59,130,246,0.06), rgba(16,185,129,0.02)); border-radius:8px; margin-bottom:12px; font-weight:700; color:var(--accent); display:flex; justify-content:space-between; align-items:center; }
+</style>
+
+<section id="onlineOrders" class="section hidden">
+  <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
+    <h2><i class="icon">🛒</i> Online Orders</h2>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input id="onlineSearch" class="online-search" placeholder="Search by customer name or phone." />
+      <select id="onlineFilter" class="online-filter">
+        <option value="all">All</option>
+        <option value="pending">Pending</option>
+        <option value="preparing">Preparing</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+  </div>
+  <div class="content-section">
+    <div id="newOrdersPartition" style="display:none;" class="new-divider">
+      <span>🆕 New Orders</span>
+      <span id="newOrdersCount"></span>
+    </div>
+
+    <div id="onlineOrdersGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; align-items:flex-start;">
+      <!-- Dine-In Column -->
+      <div class="online-column">
+        <h3 style="background:linear-gradient(90deg,#3b82f6,#60a5fa);color:white;padding:6px 12px;border-radius:8px 8px 0 0;">🍽️ Dine-In</h3>
+        <div class="space-y-2">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">New Orders</div>
+            <div id="col-dine-pending" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Preparing</div>
+            <div id="col-dine-preparing" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Completed</div>
+            <div id="col-dine-completed" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camp Column -->
+      <div class="online-column">
+        <h3 style="background:linear-gradient(90deg,#fbbf24,#fcd34d);color:#3b3b00;padding:6px 12px;border-radius:8px 8px 0 0;">🏕️ Camp Orders</h3>
+        <div class="space-y-2">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">New Orders</div>
+            <div id="col-camp-pending" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Preparing</div>
+            <div id="col-camp-preparing" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Completed</div>
+            <div id="col-camp-completed" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doorstep Column -->
+      <div class="online-column">
+        <h3 style="background:linear-gradient(90deg,#34d399,#6ee7b7);color:#064e3b;padding:6px 12px;border-radius:8px 8px 0 0;">🏠 Doorstep Orders</h3>
+        <div class="space-y-2">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">New Orders</div>
+            <div id="col-doorstep-pending" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Preparing</div>
+            <div id="col-doorstep-preparing" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Completed</div>
+            <div id="col-doorstep-completed" class="orders-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- sounds (placeholders) -->
+<audio id="audioNewOrder_v5" preload="auto"><source src="data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA...(truncated)" type="audio/mpeg"></audio>
+<audio id="audioCompleted_v5" preload="auto"><source src="data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA...(truncated)" type="audio/mpeg"></audio>
+
+<script>
+// Online Orders v5: color coded cards, new-orders partition, unseen tracking
+(function(){
+  function getCurrentHotelId(){
+    if(typeof currentHotel === 'string' && currentHotel) return currentHotel;
+    try{ const fromLs = localStorage.getItem('hm_currentHotel'); if(fromLs) return fromLs; }catch(e){} return null;
+  }
+  function storageKeyForHotel(hotelId){ return "hm_" + hotelId + "_onlineOrders"; }
+  function readOnlineOrdersForHotel(hotelId){ if(!hotelId) return []; try{ return JSON.parse(localStorage.getItem(storageKeyForHotel(hotelId)) || "[]"); }catch(e){ return []; } }
+  function writeOnlineOrdersForHotel(hotelId, arr){ if(!hotelId) return; const key = storageKeyForHotel(hotelId); try{ if(typeof syncUpdate === "function"){ syncUpdate(key, arr); } else { localStorage.setItem(key, JSON.stringify(arr)); localStorage.setItem(key + "_ts", Date.now()); } }catch(e){ console.error(e); } }
+
+  const audioNew = document.getElementById('audioNewOrder_v5');
+  const audioCompleted = document.getElementById('audioCompleted_v5');
+
+  // track which orders have been viewed by this manager session
+  const VIEWED_KEY = (function(){ const ch = getCurrentHotelId(); return 'hm_' + (ch||'') + '_viewed_orders_v5'; })();
+  function getViewedSet(){
+    try{ return new Set(JSON.parse(localStorage.getItem(VIEWED_KEY) || '[]')); }catch(e){ return new Set(); }
+  }
+  function markViewed(orderId){
+    try{
+      const s = getViewedSet();
+      s.add(orderId);
+      localStorage.setItem(VIEWED_KEY, JSON.stringify(Array.from(s)));
+    }catch(e){}
+  }
+
+  function isNewOrder(order){
+    // new if within last 1 hour OR not viewed in this manager seen set
+    try{
+      const ts = new Date(order.timestamp).getTime();
+      const oneHour = 60*60*1000;
+      const recent = (Date.now() - ts) <= oneHour;
+      const viewed = getViewedSet().has(order.id);
+      return recent || !viewed;
+    }catch(e){ return true; }
+  }
+
+  function formatItemsHtml(items){
+    if(!items || !items.length) return '<div style="font-size:0.9rem;color:var(--muted)">No items</div>';
+    return items.map(it=>`<div style="font-size:0.95rem; margin-bottom:6px;"><strong>${it.name}</strong> <span style="opacity:0.8">×${it.qty}</span> — <span style="font-weight:600">₹${(it.price||0).toFixed(2)}</span></div>`).join('');
+  }
+
+  
+  function getServiceKeyForOrder(order){
+    // Try to infer from attached delivery info first
+    const t = ((order.delivery && order.delivery.type) || (order.serviceType && formatServiceType(order.serviceType)) || '').toLowerCase();
+    if (t.includes('camp')) return 'camp';
+    if (t.includes('door')) return 'doorstep';
+    if (t.includes('dine')) return 'dine';
+    const st = (order.serviceType || '').toLowerCase();
+    if (st === 'camp') return 'camp';
+    if (st === 'doorstep') return 'doorstep';
+    return 'dine';
+  }
+
+function buildCard(order){
+    const container = document.createElement('div');
+    container.className = 'order-card';
+    container.style.padding = '14px';
+    container.style.borderRadius = '12px';
+    container.style.background = 'var(--card)';
+    container.style.boxShadow = 'var(--shadow)';
+
+    // color classes
+    if(order.status === 'completed') container.classList.add('card-completed');
+    else if(order.status === 'preparing') container.classList.add('card-preparing');
+    else container.classList.add('card-pending');
+
+    // new order highlight
+    const newFlag = isNewOrder(order);
+    if(newFlag) container.classList.add('new-order');
+
+    // decide next action label
+    let nextLabel = '';
+    if (order.status === 'pending') nextLabel = 'Pass to Preparing';
+    else if (order.status === 'preparing') nextLabel = 'Pass to Completed';
+
+    container.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-weight:700; color:var(--accent); font-size:1.02rem;">${order.customerName || 'Guest'}</div>
+          <div style="font-size:0.9rem; color:var(--muted); margin-top:4px;">📞 ${order.customerPhone || '-'}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.8rem; color:var(--muted)">${new Date(order.timestamp).toLocaleString()}</div>
+          <div style="margin-top:8px;">
+            <span class="status-badge ${order.status === 'completed' ? 'status-completed' : (order.status === 'preparing' ? 'status-preparing' : 'status-pending')}">
+              ${order.status}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px; border-top:1px solid var(--glass); padding-top:10px;">
+        ${formatItemsHtml(order.items)}
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="font-weight:700; color:var(--accent);">₹${(order.total||0).toFixed(2)}</div>
+        <div class="order-actions" style="display:flex; gap:8px;"></div>
+      </div>
+    `;
+
+    // when hovered mark viewed
+    container.addEventListener('mouseenter', ()=> markViewed(order.id));
+    return container;
+  }
+
+  function renderOnlineOrders(){
+    const hotelId = getCurrentHotelId();
+    const newPart = document.getElementById('newOrdersPartition');
+    const newCountEl = document.getElementById('newOrdersCount');
+
+    // Collect bucket elements
+    const buckets = {
+      dine: {
+        pending: document.getElementById('col-dine-pending'),
+        preparing: document.getElementById('col-dine-preparing'),
+        completed: document.getElementById('col-dine-completed')
+      },
+      camp: {
+        pending: document.getElementById('col-camp-pending'),
+        preparing: document.getElementById('col-camp-preparing'),
+        completed: document.getElementById('col-camp-completed')
+      },
+      doorstep: {
+        pending: document.getElementById('col-doorstep-pending'),
+        preparing: document.getElementById('col-doorstep-preparing'),
+        completed: document.getElementById('col-doorstep-completed')
+      }
+    };
+
+    // If layout is missing, do nothing
+    if (!buckets.dine.pending || !buckets.camp.pending || !buckets.doorstep.pending) return;
+
+    const all = readOnlineOrdersForHotel(hotelId) || [];
+
+    // compute new orders (for the top banner)
+    const newOrders = all.filter(isNewOrder);
+    if (newOrders.length) {
+      if (newPart) newPart.style.display = '';
+      if (newCountEl) newCountEl.textContent = newOrders.length + ' new';
+    } else {
+      if (newPart) newPart.style.display = 'none';
+      if (newCountEl) newCountEl.textContent = '';
+    }
+
+    // apply search & status filter
+    const q = (document.getElementById('onlineSearch')?.value || '').toLowerCase().trim();
+    const filter = (document.getElementById('onlineFilter')?.value || 'all');
+
+    const filtered = all.filter(o => {
+      if (filter !== 'all' && o.status !== filter) return false;
+      if (!q) return true;
+      const s = ((o.customerName || '') + ' ' + (o.customerPhone || '')).toLowerCase();
+      return s.includes(q);
+    });
+
+    // clear all buckets
+    Object.keys(buckets).forEach(key => {
+      const grp = buckets[key];
+      Object.keys(grp).forEach(st => {
+        const el = grp[st];
+        if (el) el.innerHTML = '';
+      });
+    });
+
+    // track empties for fallback messages
+    const countMap = {
+      dine: { pending:0, preparing:0, completed:0 },
+      camp: { pending:0, preparing:0, completed:0 },
+      doorstep: { pending:0, preparing:0, completed:0 }
+    };
+
+    // distribute orders into 3x3 grid
+    filtered.slice().reverse().forEach(o => {
+      const serviceKey = getServiceKeyForOrder(o); // dine / camp / doorstep
+      const statusKey = (o.status === 'completed')
+        ? 'completed'
+        : (o.status === 'preparing' ? 'preparing' : 'pending');
+
+      const bucket = buckets[serviceKey] && buckets[serviceKey][statusKey];
+      if (bucket) {
+        bucket.appendChild(buildCard(o));
+        countMap[serviceKey][statusKey]++;
+      }
+    });
+
+    // add "No orders" placeholders where needed
+    Object.keys(buckets).forEach(key => {
+      const grp = buckets[key];
+      Object.keys(grp).forEach(st => {
+        const el = grp[st];
+        if (!el) return;
+        if (!countMap[key][st]) {
+          el.innerHTML = '<div class="cart-empty-msg" style="font-size:0.8rem;">No orders.</div>';
+        }
+      });
+    });
+  }
+
+function changeStatus(orderId, newStatus){
+    const hotelId = getCurrentHotelId();
+    if(!hotelId) return;
+    const arr = readOnlineOrdersForHotel(hotelId);
+    let changed = false;
+    for(let o of arr){
+      if(o.id === orderId){
+        const prev = o.status;
+        o.status = newStatus;
+        changed = true;
+        // play sounds
+        if(newStatus === 'completed'){ try{ audioCompleted?.play(); }catch(e){} }
+        else if(newStatus === 'preparing'){ try{ audioNew?.play(); }catch(e){} }
+        break;
+      }
+    }
+    if(changed){
+      writeOnlineOrdersForHotel(hotelId, arr);
+      renderOnlineOrders();
+      if(typeof updateDashboard === 'function') updateDashboard();
+    }
+  }
+
+  // Listen storage for changes in this hotel's orders
+  window.addEventListener('storage', (e)=>{
+    if(!e.key) return;
+    const hotelId = getCurrentHotelId();
+    if(!hotelId) return;
+    const key = storageKeyForHotel(hotelId);
+    if(e.key === key || e.key === key + '_ts' || e.key === 'hm_' + hotelId + '_onlineOrders'){
+      setTimeout(renderOnlineOrders, 60);
+      // check if new order came
+      try{
+        const newArr = readOnlineOrdersForHotel(hotelId);
+        if(newArr && newArr.length){
+          const last = newArr[newArr.length-1];
+          if(last && last.status !== 'completed'){
+            try{ audioNew?.play(); }catch(e){}
+          }
+        }
+      }catch(e){}
+    }
+    if(e.key === 'hm_currentHotel' || e.key === 'hm_currentHotel_ts'){ setTimeout(renderOnlineOrders,100); }
+  });
+
+  // search & filter listeners
+  document.addEventListener('input', (e)=>{
+    if(e.target && (e.target.id === 'onlineSearch' || e.target.id === 'onlineFilter')){ renderOnlineOrders(); }
+  });
+
+  // initial render
+  document.addEventListener('DOMContentLoaded', ()=>{ renderOnlineOrders(); });
+
+  // expose
+  window.renderOnlineOrders = renderOnlineOrders;
+
+})();
+</script>
+<!-- END: Online Orders Renderer & Actions (v5) -->
+
+
+
+
+<!-- BEGIN: TTB Bills Section (v5-patch) -->
+<section id="ttbBills" class="section hidden">
+  <h1 class="text-3xl font-bold mb-6">📤 TTB Bills</h1>
+  <div class="bg-white p-4 rounded-xl shadow-md mb-4">
+    <div class="flex items-center gap-4 mb-4">
+      <label class="font-semibold">Filter by status:</label>
+      <select id="ttbFilterStatus" class="border p-2 rounded">
+        <option value="all">All</option>
+        <option value="passed">Passed</option>
+        <option value="received">Received</option>
+      </select>
+      <button id="exportTtbCsv" class="bg-blue-500 text-white px-3 py-1 rounded">Export CSV</button>
+      <button id="openTtbTable" class="bg-gray-800 text-white px-3 py-1 rounded">TTB Bill Table</button>
+    </div>
+    <div id="ttbList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </div>
+</section>
+<!-- Full-page overlay for TTB Bill Table -->
+<div id="ttbBillTableView" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden">
+  <div class="absolute inset-0 flex items-start justify-center pt-16">
+    <div class="bg-white rounded-xl shadow-2xl w-11/12 max-w-5xl max-h-[80vh] overflow-auto p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold">TTB Bills Table</h2>
+        <button id="closeTtbTable" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Close</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm border">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="border px-2 py-1 text-left">#</th>
+              <th class="border px-2 py-1 text-left">Order ID</th>
+              <th class="border px-2 py-1 text-left">Phone</th>
+              <th class="border px-2 py-1 text-left">Date / Time</th>
+              <th class="border px-2 py-1 text-left">Total</th>
+              <th class="border px-2 py-1 text-left">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ttbBillTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function getCurrentHotel(){ if(typeof currentHotel === 'string' && currentHotel) return currentHotel; try{ return localStorage.getItem('hm_currentHotel') || null; }catch(e){ return null; } }
+  function readHotelTTBBills(hotelId){ if(!hotelId) return []; try{ return JSON.parse(localStorage.getItem('hm_' + hotelId + '_ttbBills') || '[]'); }catch(e){ return []; } }
+  function renderTtbBills(){ const hotelId = getCurrentHotel(); const wrap = document.getElementById('ttbList'); if(!wrap) return; wrap.innerHTML = ''; const all = readHotelTTBBills(hotelId); const filter = document.getElementById('ttbFilterStatus')?.value || 'all'; const filtered = all.filter(b=> filter==='all' ? true : (b.passedBy ? (filter==='passed') : true)); if(!filtered.length){ wrap.innerHTML = '<div class=\"p-6 text-center text-gray-500\">No TTB bills.</div>'; return; } filtered.slice().reverse().forEach(b=>{ const c = document.createElement('div'); c.className = 'bg-white p-4 rounded-xl shadow'; c.innerHTML = `<div class="flex justify-between items-start"><div><div class="font-bold text-lg">${b.customerName} • ${b.customerPhone}</div><div class="text-sm text-gray-500">Order ID: <span class="font-mono">${b.orderId}</span></div><div class="text-sm mt-1"><strong>Source:</strong> <span style="padding:4px 8px; border-radius:999px; background:${b.source==='online' ? 'rgba(59,130,246,0.08)' : 'rgba(16,185,129,0.06)'}; color:${b.source==='online' ? '#2563eb' : '#059669'}; font-weight:700}">${b.source||'offline'}</span></div></div><div style="text-align:right"><div class=\"font-semibold\">₹${(b.total||0).toFixed(2)}</div><div class=\"text-xs text-gray-500\">${new Date(b.timestamp).toLocaleString()}</div></div></div><div style=\"margin-top:10px\">${(b.items||[]).map(it=>`<div style=\"font-size:0.95rem;\">${it.name} ×${it.qty} — ₹${(it.price||0).toFixed(2)}</div>`).join('')}</div>`; wrap.appendChild(c); }); }
+  document.getElementById('ttbFilterStatus')?.addEventListener('change', renderTtbBills);
+  window.addEventListener('storage', (e)=>{ const hotelId = getCurrentHotel(); if(!hotelId) return; const key = 'hm_' + hotelId + '_ttbBills'; if(e.key === key || e.key === key + '_ts'){ setTimeout(renderTtbBills,70); } });
+  document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(renderTtbBills,200); });
+  window.renderTtbBills = renderTtbBills;
+})();
+</script>
+<!-- END: TTB Bills Section (v5-patch) -->
+<script>
+// Patched TTB Bills renderer with Print option using normal bill format
+(function(){
+  function getCurrentHotelIdForTtb(){
+    if (typeof currentHotel === 'string' && currentHotel) return currentHotel;
+    try {
+      const fromLs = localStorage.getItem('hm_currentHotel');
+      if (fromLs) return fromLs;
+    } catch(e){}
+    return null;
+  }
+  function readHotelTTBBillsPatched(hotelId){
+    if (!hotelId) return [];
+    try {
+      return JSON.parse(localStorage.getItem('hm_' + hotelId + '_ttbBills') || '[]');
+    } catch(e){
+      console.error('Failed to read TTB bills', e);
+      return [];
+    }
+  }
+
+
+  // Separate table-view store reader: hm_<hotel>_ttbBillsTable_v1 (fallback to main store)
+  function readHotelTTBTable(hotelId){
+    if (!hotelId) return [];
+    const baseKey = 'hm_' + hotelId + '_ttbBillsTable_v1';
+    try{
+      const arr = JSON.parse(localStorage.getItem(baseKey) || '[]');
+      if (Array.isArray(arr) && arr.length) return arr;
+    }catch(e){}
+    // fallback to primary key if table store empty / missing
+    try{
+      return JSON.parse(localStorage.getItem('hm_' + hotelId + '_ttbBills') || '[]');
+    }catch(e){
+      return [];
+    }
+  }
+  function printTTBBillLikeNormal(bill){
+    // Map a TTB bill object into the normal bill shape expected by printReceipt
+    const items = Array.isArray(bill.items) ? bill.items.map(it => ({
+      name: it.name || it.itemName || '',
+      price: typeof it.price === 'number' ? it.price : (it.rate || 0),
+      uniqueNumber: it.uniqueNumber || '',
+      counter: it.counter || it.categoryCounter || undefined
+    })) : [];
+
+    const mapped = {
+      id: bill.id || ('ttb_' + Date.now()),
+      token: bill.token || bill.tokenNumber || '',
+      date: bill.date || new Date().toISOString(),
+      customer: bill.customer || bill.customerName || 'N/A',
+      items: items,
+      subtotal: typeof bill.subtotal === 'number' ? bill.subtotal :
+                (typeof bill.subTotal === 'number' ? bill.subTotal :
+                 (typeof bill.total === 'number' ? bill.total : (bill.amount || 0))),
+      tax: typeof bill.tax === 'number' ? bill.tax : 0,
+      taxAmount: typeof bill.taxAmount === 'number' ? bill.taxAmount :
+                 (typeof bill.taxValue === 'number' ? bill.taxValue : 0),
+      serviceCharge: typeof bill.serviceCharge === 'number' ? bill.serviceCharge : 0,
+      serviceType: bill.serviceType || 'dinein',
+      total: typeof bill.total === 'number' ? bill.total :
+             (typeof bill.amount === 'number' ? bill.amount : 0)
+    };
+
+    if (typeof printReceipt === 'function') {
+      printReceipt(mapped);
+    } else {
+      console.error('printReceipt is not available for TTB printing');
+    }
+  }
+
+  function renderTtbBillsPatched(){
+    const hotelId = getCurrentHotelIdForTtb();
+    const wrap = document.getElementById('ttbList');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    const filterSel = document.getElementById('ttbFilterStatus');
+    const filter = filterSel ? filterSel.value : 'all';
+
+    let bills = readHotelTTBBillsPatched(hotelId);
+    bills = bills.filter(b => {
+      if (filter === 'all') return true;
+      if (filter === 'passed') return !!b.passedBy || b.status === 'passed';
+      if (filter === 'received') return !!b.receivedBy || b.status === 'received';
+      return true;
+    });
+
+    bills.forEach(bill => {
+      const c = document.createElement('div');
+      c.className = 'bg-white p-4 rounded-xl shadow-md border border-gray-200 flex flex-col gap-2';
+
+      const dateStr = bill.date ? new Date(bill.date).toLocaleString() : '';
+      const customer = bill.customer || bill.customerName || 'N/A';
+      const total = typeof bill.total === 'number' ? bill.total : (bill.amount || 0);
+
+      c.innerHTML = `
+        <div class="flex justify-between items-center border-b pb-2 mb-2">
+          <div>
+            <div class="font-semibold text-sm">Bill ID: ${bill.id || '-'}</div>
+            <div class="text-xs text-gray-500">Token: ${bill.token || bill.tokenNumber || '-'}</div>
+            <div class="text-xs text-gray-500">Customer: ${customer}</div>
+            <div class="text-xs text-gray-500">${dateStr}</div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold text-lg">₹${Number(total || 0).toFixed(2)}</div>
+            <div class="text-xs text-gray-500">
+              ${bill.serviceType ? ('Service: ' + formatServiceType(bill.serviceType)) : ''}
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center text-xs text-gray-600">
+          <div>Passed By: ${bill.passedBy || '-'}</div>
+          <div>Received By: ${bill.receivedBy || '-'}</div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1 rounded ttb-print-btn" data-bill-id="${bill.id}">
+            Print Bill
+          </button>
+        </div>
+      `;
+      wrap.appendChild(c);
+    });
+
+    wrap.querySelectorAll('.ttb-print-btn').forEach(btn => {
+      btn.addEventListener('click', function(){
+        const billId = this.getAttribute('data-bill-id');
+        if (!billId) return;
+        const hotelId = getCurrentHotelIdForTtb();
+        const bills = readHotelTTBBillsPatched(hotelId);
+        const bill = bills.find(b => (b.id || '') === billId);
+        if (bill) {
+          printTTBBillLikeNormal(bill);
+        }
+      });
+    });
+  }
+
+  // Wire filter and initial render
+  const filterSel = document.getElementById('ttbFilterStatus');
+  if (filterSel) {
+    filterSel.addEventListener('change', renderTtbBillsPatched);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    setTimeout(renderTtbBillsPatched, 400);
+  });
+
+  // Expose updated renderer
+  
+  function renderTtbBillsTable(){
+    const hotelId = getCurrentHotelIdForTtb();
+    const body = document.getElementById('ttbBillTableBody');
+    if (!body) return;
+    body.innerHTML = '';
+    const bills = readHotelTTBTable(hotelId);
+    if (!bills || !bills.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'border px-2 py-2 text-center text-gray-500';
+      td.textContent = 'No TTB bills available.';
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+    bills.forEach((bill, idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="border px-2 py-1">${idx+1}</td>
+        <td class="border px-2 py-1">${bill.orderId || '-'}</td>
+        <td class="border px-2 py-1">${bill.customerPhone || '-'}</td>
+        <td class="border px-2 py-1">${bill.timestamp ? new Date(bill.timestamp).toLocaleString() : ''}</td>
+        <td class="border px-2 py-1">₹${Number(bill.total || bill.amount || 0).toFixed(2)}</td>
+        <td class="border px-2 py-1">
+          <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2 py-1 rounded ttb-table-print-btn" data-order-id="${bill.orderId || ''}">
+            Print Bill
+          </button>
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+
+    body.querySelectorAll('.ttb-table-print-btn').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const orderId = this.getAttribute('data-order-id');
+        if (!orderId) return;
+        const hotelId = getCurrentHotelIdForTtb();
+        const bills = readHotelTTBTable(hotelId);
+        const bill = bills.find(b => (b.orderId || '') === orderId);
+        if (bill) {
+          printTTBBillLikeNormal(bill);
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const openBtn = document.getElementById('openTtbTable');
+    const closeBtn = document.getElementById('closeTtbTable');
+    const overlay = document.getElementById('ttbBillTableView');
+    if (openBtn && overlay) {
+      openBtn.addEventListener('click', function(){
+        overlay.classList.remove('hidden');
+        renderTtbBillsTable();
+      });
+    }
+    if (closeBtn && overlay) {
+      closeBtn.addEventListener('click', function(){
+        overlay.classList.add('hidden');
+      });
+    }
+  });
+window.renderTtbBills = renderTtbBillsPatched;
+})();
+</script>
+
+
+
+<!-- Merged Menu Poster + Mass Entry Global Selector JS -->
+<script>
+function openMenuPosterSection(){
+  // show the poster section inside Menu Management and render content
+  document.getElementById('menuPosterSection').classList.remove('hidden');
+  document.getElementById('menu').scrollIntoView({behavior:'smooth'});
+  renderMenuPoster();
+  populateMassEntryGlobalDropdown();
+}
+
+function closeMenuPoster(){
+  document.getElementById('menuPosterSection').classList.add('hidden');
+}
+
+// Render a 3-column poster styled similarly to uploaded image
+function renderMenuPoster(){
+  const container = document.getElementById('menuPoster');
+  if(!container) return;
+  container.innerHTML='';
+  // styling wrapper
+  const poster = document.createElement('div');
+  poster.style.background = '#111';
+  poster.style.padding = '24px';
+  poster.style.color = '#fff';
+  poster.style.borderRadius = '10px';
+  poster.style.boxShadow = '0 6px 18px rgba(0,0,0,0.6)';
+  // Header
+  const header = document.createElement('div');
+  header.style.display='flex';
+  header.style.justifyContent='space-between';
+  header.style.alignItems='center';
+  header.innerHTML = `<div><h1 style="font-family: Georgia, serif; font-size:28px; color:#fff; margin:0">Menu List</h1></div>`;
+  poster.appendChild(header);
+  // Columns
+  const cols = document.createElement('div');
+  cols.style.display='grid';
+  cols.style.gridTemplateColumns = 'repeat(3, 1fr)';
+  cols.style.gap = '18px';
+  cols.style.marginTop = '18px';
+
+  // For each category, create a box with ribbon title
+  (categories || []).forEach((cat, idx) => {
+    const box = document.createElement('div');
+    box.style.background = '#1a1a1a';
+    box.style.padding = '12px';
+    box.style.borderRadius = '8px';
+    // ribbon header
+    const ribbon = document.createElement('div');
+    ribbon.style.position='relative';
+    ribbon.style.marginBottom='8px';
+    ribbon.innerHTML = `<div style="display:inline-block;background:#f59e0b;padding:6px 12px;border-radius:4px;font-weight:700;color:#111">${cat.name}</div>`;
+    box.appendChild(ribbon);
+    // items
+    const list = document.createElement('div');
+    (menuItems[cat.name] || []).forEach(item => {
+      const row = document.createElement('div');
+      row.style.display='flex';
+      row.style.justifyContent='space-between';
+      row.style.alignItems='center';
+      row.style.padding='6px 0';
+      const name = document.createElement('div'); name.textContent = item.name; name.style.width='70%'; name.style.fontSize='14px';
+      const price = document.createElement('div'); price.textContent = '₹' + (item.price||0); price.style.fontWeight='700';
+      row.appendChild(name); row.appendChild(price);
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    cols.appendChild(box);
+  });
+
+  poster.appendChild(cols);
+
+  // Decorative images row (small icons like uploaded image)
+  const deco = document.createElement('div');
+  deco.style.display='flex';
+  deco.style.justifyContent='space-around';
+  deco.style.marginTop='18px';
+  // small placeholders - use existing dish images if any, else blank svg
+  const imgs = [];
+  Object.keys(menuItems).forEach(k => {
+    (menuItems[k]||[]).slice(0,1).forEach(d=> imgs.push(d.img));
+  });
+  for(let i=0;i<3;i++){
+    const im = document.createElement('div');
+    im.style.width='120px'; im.style.height='80px'; im.style.background='#222'; im.style.borderRadius='8px';
+    const src = imgs[i] || '';
+    if(src){
+      const img = document.createElement('img');
+      img.src = src; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; img.style.borderRadius='8px';
+      im.appendChild(img);
+    } else {
+      im.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-size:12px">No Image</div>';
+    }
+    deco.appendChild(im);
+  }
+  poster.appendChild(deco);
+
+  container.appendChild(poster);
+}
+
+// PDF download via html2canvas + jsPDF for high-fidelity poster
+async function downloadPosterPDF(){
+  const poster = document.getElementById('menuPoster');
+  if(!poster) return alert('Nothing to export');
+  const pageSize = document.getElementById('posterPageSize') ? document.getElementById('posterPageSize').value : 'a4';
+  const orient = document.getElementById('posterOrientation') ? document.getElementById('posterOrientation').value : 'p';
+
+  // render latest
+  renderMenuPoster();
+  // use html2canvas to take snapshot
+  const originalBg = poster.style.backgroundColor;
+  try {
+    const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: null });
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf || window.jspdf || {};
+    const pdf = new jsPDF(orient, 'pt', pageSize);
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    // calculate image dimensions to fit
+    const imgProps = { width: canvas.width, height: canvas.height };
+    const ratio = Math.min(pdfWidth / imgProps.width, pdfHeight / imgProps.height);
+    const imgW = imgProps.width * ratio;
+    const imgH = imgProps.height * ratio;
+    const marginX = (pdfWidth - imgW) / 2;
+    const marginY = 20;
+    pdf.addImage(imgData, 'PNG', marginX, marginY, imgW, imgH);
+    pdf.save('menu_poster.pdf');
+  } catch (e) {
+    console.error('Export error', e);
+    alert('Failed to export PDF. See console for details.');
+  } finally {
+    poster.style.backgroundColor = originalBg;
+  }
+}
+
+// ======= Mass Entry Global Category Helpers =======
+function populateMassEntryGlobalDropdown(){
+  const sel = document.getElementById('massEntryGlobalCategory');
+  if(!sel) return;
+  // clear but keep first option
+  sel.innerHTML = '<option value=\"\">-- Use selected category for new rows --</option>';
+  (categories || []).forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c.name; opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+function applyMassGlobalCategory(){
+  const val = document.getElementById('massEntryGlobalCategory') ? document.getElementById('massEntryGlobalCategory').value : '';
+  document.querySelectorAll('.mass-cat').forEach(inp=> inp.value = val);
+}
+
+// override addMassEntryRow to respect global category if present (preserve existing function if exists)
+(function(){
+  const orig = window.addMassEntryRow ? window.addMassEntryRow : null;
+  window.addMassEntryRow = function(){
+    const body = document.getElementById('massEntryTableBody');
+    if (!body) return;
+    const globalCat = document.getElementById('massEntryGlobalCategory') ? document.getElementById('massEntryGlobalCategory').value : '';
+    const tr = document.createElement('tr');
+    tr.className = 'mass-row border-b last:border-b-0';
+    tr.innerHTML = `
+      <td class="px-2 py-1"><input type="text" class="mass-cat w-full border rounded px-1 py-0.5 text-xs" placeholder="e.g., Starters" value="${globalCat||''}"></td>
+      <td class="px-2 py-1"><input type="text" class="mass-name w-full border rounded px-1 py-0.5 text-xs" placeholder="Dish Name"></td>
+      <td class="px-2 py-1"><input type="text" class="mass-desc w-full border rounded px-1 py-0.5 text-xs" placeholder="Description"></td>
+      <td class="px-2 py-1"><input type="number" min="0" step="1" class="mass-price w-full border rounded px-1 py-0.5 text-xs" placeholder="Price"></td>
+      <td class="px-2 py-1">
+        <select class="mass-image-select w-full border rounded px-1 py-0.5 text-xs"><option value="">No Image / Placeholder</option>
+          <option value="">No Image / Placeholder</option>
+        </select>
+      </td>
+      <td class="px-2 py-1">
+        <div class="mass-image-preview text-[10px] text-gray-500 italic">No image</div>
+      </td>
+      <td class="px-2 py-1 text-center">
+        <button type="button" class="text-red-500 text-xs hover:underline" onclick="removeMassRow(this)">✕</button>
+      </td>
+    `;
+    body.appendChild(tr);
+    refreshMassImageDropdowns();
+    const sel = tr.querySelector('.mass-image-select');
+    if (sel) {
+      sel.addEventListener('change', () => {
+        updateMassRowPreview(tr, sel.value);
+      });
+    }
+  };
+})();
+
+# Ensure dropdown is populated each time categories change and on load
+const origAddCategoryFn = window.addCategory;
+window.addCategory = function(){
+  if(typeof origAddCategoryFn === 'function') origAddCategoryFn.apply(this, arguments);
+  setTimeout(()=>{ try{ populateMassEntryGlobalDropdown(); } catch(e){} }, 50);
+};
+
+document.addEventListener('DOMContentLoaded', function(){
+  try{ populateMassEntryGlobalDropdown(); } catch(e) {}
+  try{ renderMenuPoster(); } catch(e) {}
+});
+</script>
+<!-- End merged JS -->
+
+
+<!-- MENU POSTER TAB -->
+<section id="menuPosterTabSection" class="hidden p-6 bg-gray-900 text-white">
+  <h1 class="text-3xl font-bold mb-4">📜 Menu Poster</h1>
+  <div class="flex gap-3 mb-4">
+    <select id="posterPageSize" class="text-black p-2 rounded"><option value="a4">A4</option><option value="a3">A3</option></select>
+    <select id="posterOrientation" class="text-black p-2 rounded"><option value="p">Portrait</option><option value="l">Landscape</option></select>
+    <button onclick="downloadPosterPDF()" class="bg-yellow-400 text-black px-4 py-2 rounded">Download PDF</button>
+  </div>
+  <div id="menuPosterContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+</section>
+
+<script>
+function openMenuPosterTab(){
+  document.getElementById("menuPosterTabSection").classList.remove("hidden");
+  renderMenuPoster();
+}
+
+function renderMenuPoster(){
+  const wrap = document.getElementById("menuPosterContainer");
+  wrap.innerHTML = "";
+  (categories||[]).forEach(c=>{
+    const col=document.createElement("div");
+    col.className="bg-gray-800 p-4 rounded-xl";
+    col.innerHTML+=`<h2 class='text-xl font-bold text-yellow-400 mb-2'>${c.name||c}</h2>`;
+    ((menuItems[c.name||c]||[]).filter(i=>i.enabled!==false)).forEach(d=>{
+      col.innerHTML+=`<div class='flex justify-between border-b border-gray-700 py-1'><span>${d.name}</span><span class='text-green-400 font-bold'>₹${d.price}</span></div>`;
+    });
+    wrap.appendChild(col);
+  });
+}
+
+async function downloadPosterPDF(){
+  const poster=document.getElementById("menuPosterContainer");
+  const canvas=await html2canvas(poster,{scale:2});
+  const imgData=canvas.toDataURL("image/png");
+  const {jsPDF}=window.jspdf;
+  const size=document.getElementById("posterPageSize").value;
+  const orient=document.getElementById("posterOrientation").value;
+  const pdf=new jsPDF(orient,'pt',size);
+  const w=pdf.internal.pageSize.getWidth();
+  const h=pdf.internal.pageSize.getHeight();
+  pdf.addImage(imgData,'PNG',20,20,w-40,h-40);
+  pdf.save('menu-poster.pdf');
+}
+
+
+// === ITEM COUNT HELPERS ===
+function consumeItem(category, identifier, qty=1){
+  try{
+    if(!category || !identifier) return false;
+    const arr = menuItems[category] || [];
+    const idx = arr.findIndex(it => it.id === identifier || String(it.id) === String(identifier) || (it.name && it.name.toString().trim().toLowerCase() === identifier.toString().trim().toLowerCase()));
+    if(idx === -1) return false;
+    const it = arr[idx];
+    if(typeof it.count === 'undefined') return false;
+    it.count = Number(it.count) - Number(qty || 1);
+    if(it.count <= 0){ it.count = 0; it.enabled = false; }
+    // persist changes and re-render
+    if(typeof saveToLocal === 'function') saveToLocal();
+    if(typeof renderDishList === 'function') renderDishList(category);
+    if(typeof renderAllDishLists === 'function') renderAllDishLists();
+    return true;
+  }catch(e){ console.error('consumeItem error', e); return false; }
+}
+
+// Listen to manual edits on the Count input
+document.addEventListener('input', function(e){
+  if(!e.target) return;
+  if(e.target.classList && e.target.classList.contains('item-count')){
+    const cat = e.target.getAttribute('data-cat');
+    const id = e.target.getAttribute('data-id');
+    const val = Number(e.target.value) || 0;
+    if(!menuItems[cat]) menuItems[cat]=[];
+    const item = (menuItems[cat]||[]).find(it=>it.id==id);
+    if(item){
+      item.count = val;
+      if(item.count <= 0) item.enabled = false;
+      if(typeof saveToLocal === 'function') saveToLocal();
+      // reflect immediately
+      if(typeof renderDishList === 'function') renderDishList(cat);
+    }
+  }
+});
+
+</script>
+
+
+<script>
+// ---------------- COUNT MODE SYSTEM ----------------
+document.addEventListener("change", function(e){
+    if(!e.target.classList.contains("item-count-mode")) return;
+
+    const mode = e.target.value;
+    const cat = e.target.getAttribute("data-cat");
+    const id = e.target.getAttribute("data-id");
+    const input = document.querySelector(`input.item-count-input[data-cat="${cat}"][data-id="${id}"]`);
+
+    if(!menuItems[cat]) return;
+
+    let dish = menuItems[cat].find(d => d.id === id);
+    if(!dish) return;
+
+    if(mode === "infinity"){
+        dish.count = undefined;
+        if(input){ input.disabled = true; }
+    } else {
+        dish.count = dish.count ?? 0;
+        if(input){ input.disabled = false; }
+    }
+
+    if(typeof saveToLocal === "function") saveToLocal();
+    if(typeof renderDishList === "function") renderDishList(cat);
+});
+
+// Handle number edits
+document.addEventListener("input", function(e){
+    if(!e.target.classList.contains("item-count-input")) return;
+
+    const cat = e.target.getAttribute("data-cat");
+    const id = e.target.getAttribute("data-id");
+    const val = Number(e.target.value) || 0;
+
+    if(menuItems[cat]){
+        let dish = menuItems[cat].find(d => d.id === id);
+        if(dish){
+            dish.count = val;
+            if(dish.count <= 0){ dish.enabled = false; }
+        }
+    }
+
+    if(typeof saveToLocal === "function") saveToLocal();
+});
+</script>
+
+
+<script>
+function exportMenuData(){
+  const data = { categories, menuItems };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "menu_export.json";
+  a.click();
+}
+
+function importMenuData(ev){
+  const f = ev.target.files[0];
+  if(!f){ alert("No file selected"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const json = JSON.parse(reader.result);
+      if(json.categories && json.menuItems){
+        categories = json.categories;
+        menuItems = json.menuItems;
+        saveToLocal();
+        renderAllDishLists();
+        updateBillingCategories();
+        renderFullQuickMenu();
+        alert("Menu imported successfully!");
+      } else alert("Invalid menu file!");
+    }catch(e){ alert("Import failed"); }
+  };
+  reader.readAsText(f);
+}
+</script>
+
+
+<script>
+function resetUniqueNumbers(){
+    try{
+        let counter = 1;
+
+        Object.keys(menuItems).forEach(cat => {
+            (menuItems[cat] || []).forEach(item => {
+                item.unique = counter++;
+            });
+        });
+
+        if(typeof saveToLocal === "function") saveToLocal();
+        if(typeof renderAllDishLists === "function") renderAllDishLists();
+
+        alert("All dish unique numbers reset successfully!");
+    }catch(e){
+        alert("Error resetting unique IDs: " + e);
+    }
+}
+</script>
+
+
+<script>
+// --- Dashboard Split Order View + Revenue Breakdown ---
+document.addEventListener("DOMContentLoaded", () => {
+    const dash = document.getElementById("dashboard");
+
+    if(dash){
+        const infoBtn = document.createElement("button");
+        infoBtn.textContent = "ℹ Info";
+        infoBtn.className = "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg ml-4";
+        infoBtn.onclick = openDashboardInfo;
+        dash.querySelector("h1").appendChild(infoBtn);
+    }
+});
+
+
+
+
+<script>
+// ---- Split Orders Modal ----
+function openSplitOrders(){
+  const orders = JSON.parse(localStorage.getItem("allBills") || "[]");
+  const modal = document.createElement("div");
+  modal.style = "position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; overflow:auto; padding:20px;";
+  modal.innerHTML = `
+    <div class='bg-white text-black p-6 rounded-xl max-w-3xl mx-auto'>
+      <button onclick="this.parentElement.parentElement.remove()" 
+      class='bg-red-600 text-white px-4 py-1 rounded float-right'>Close</button>
+      <h2 class='text-2xl font-bold mb-3'>Split Orders</h2>
+      <div class='space-y-2'>
+        <p><b>Dine-In:</b> ${orders.filter(o=>o.orderType==='dinein').length}</p>
+        <p><b>Doorstep:</b> ${orders.filter(o=>o.orderType==='doorstep').length}</p>
+        <p><b>Camp Orders:</b> ${orders.filter(o=>o.orderType==='camp').length}</p>
+        <p><b>Online:</b> ${orders.filter(o=>o.orderType==='online').length}</p>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+// ---- Revenue Split Modal ----
+function openRevenueSplit(){
+  const orders = JSON.parse(localStorage.getItem("allBills") || "[]");
+  function sum(type){ return orders.filter(o=>o.orderType===type).reduce((a,b)=>a+Number(b.totalAmount||0),0); }
+
+  const modal = document.createElement("div");
+  modal.style = "position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; overflow:auto; padding:20px;";
+  modal.innerHTML = `
+    <div class='bg-white text-black p-6 rounded-xl max-w-3xl mx-auto'>
+      <button onclick="this.parentElement.parentElement.remove()" 
+      class='bg-red-600 text-white px-4 py-1 rounded float-right'>Close</button>
+      <h2 class='text-2xl font-bold mb-3'>Revenue Split</h2>
+      <div class='space-y-2'>
+        <p><b>Dine-In Revenue:</b> ₹${sum('dinein')}</p>
+        <p><b>Doorstep Revenue:</b> ₹${sum('doorstep')}</p>
+        <p><b>Camp Orders Revenue:</b> ₹${sum('camp')}</p>
+        <p><b>Online Revenue:</b> ₹${sum('online')}</p>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+</script>
+
+
+<script>
+// ---------------- FULLSCREEN DASHBOARD INFO VIEW ----------------
+function openDashboardInfo(){
+    let orders = JSON.parse(localStorage.getItem("allBills") || "[]");
+
+    // Sort orders by date
+    orders.sort((a,b) => (a.date > b.date ? -1 : 1));
+
+    let modal = document.createElement("div");
+    modal.style = `
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.92);
+        z-index:999999;
+        padding:20px;
+        overflow-y:auto;
+    `;
+
+    modal.innerHTML = `
+        <div class='max-w-5xl mx-auto text-white'>
+            <button onclick="this.parentElement.parentElement.remove()" 
+            class="bg-red-600 text-white px-4 py-2 rounded float-right mb-4">Close</button>
+
+            <h2 class="text-3xl font-bold mb-4">📘 Daily Order Summary</h2>
+
+            ${orders.map(o => `
+                <div class='bg-white text-black p-4 rounded-xl mb-4 shadow'>
+                    <p><b>Date:</b> ${o.date}</p>
+                    <p><b>Order Type:</b> ${o.orderType}</p>
+                    <p><b>Total Amount:</b> ₹${o.totalAmount}</p>
+                    <p><b>Items:</b></p>
+                    <ul class='list-disc ml-6'>
+                        ${o.items.map(i => `<li>${i.name} × ${i.qty}</li>`).join("")}
+                    </ul>
+                </div>
+            `).join("")}
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+</script>
+
+
+<script>
+function loadExistingMassEntryTable(){
+    let tbody = document.getElementById("existingMassTable");
+    if(!tbody) return;
+
+    tbody.innerHTML = "";
+
+    for(let cat in menuItems){
+        (menuItems[cat] || []).forEach(dish => {
+            tbody.innerHTML += `
+            <tr class='border-b'>
+                <td class='px-2 py-1'>${cat}</td>
+                <td class='px-2 py-1'>${dish.name}</td>
+                <td class='px-2 py-1'>${dish.price}</td>
+            </tr>`;
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadExistingMassEntryTable);
+</script>
+
+
+<script>
+function openMenuPoster(){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none");
+  document.getElementById("menu").style.display="block";
+  document.getElementById("menuPoster").style.display="block";
+}
+function closeMenuPoster(){
+  document.getElementById("menuPoster").style.display="none";
+  document.getElementById("menu").style.display="block";
+}
+</script>
+
+</body>
+</html>
+<script>
+function populateMassEntryGlobalCategory(){
+  try{
+    const sel = document.getElementById('massEntryGlobalCategory');
+    if(!sel) return;
+    sel.innerHTML = '<option value="">-- Select Category --</option>';
+    (categories||[]).forEach(c=>{
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+  }catch(e){console.error(e);}
+}
+document.addEventListener("DOMContentLoaded", populateMassEntryGlobalCategory);
+</script>
